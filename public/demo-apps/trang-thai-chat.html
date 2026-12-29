@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Mô phỏng Các trạng thái của chất</title>
+<style>
+  *{box-sizing:border-box;font-family:"Segoe UI",system-ui,sans-serif}
+  body{margin:0;min-height:100vh;background:linear-gradient(135deg,#e0f2fe,#ede9fe);color:#0f172a;padding:16px;display:flex;align-items:center;justify-content:center}
+  .app{width:100%;max-width:860px;background:#fff;border-radius:22px;padding:20px;box-shadow:0 14px 40px rgba(15,23,42,.12)}
+  header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
+  h1{margin:0;font-size:21px;color:#0f766e}
+  .presets{display:flex;gap:8px;flex-wrap:wrap}
+  .pbtn{border:1.5px solid #cbd5e1;background:#f8fafc;border-radius:10px;padding:7px 14px;font-weight:700;cursor:pointer}
+  .pbtn.active{background:#0f766e;color:#fff;border-color:#0f766e}
+  .stage{display:grid;grid-template-columns:1.35fr 1fr;gap:18px;align-items:center}
+  @media(max-width:680px){.stage{grid-template-columns:1fr}}
+  canvas{width:100%;height:310px;border-radius:18px;border:2px solid #cbd5e1;background:#0f172a;display:block}
+  .info{background:#f8fafc;border-radius:16px;padding:16px;border:1.5px solid #e2e8f0}
+  .temp{font-size:38px;font-weight:900;color:#0f766e}
+  .badge{display:inline-block;padding:4px 12px;border-radius:999px;font-weight:800;font-size:13px;margin-bottom:8px}
+  input[type=range]{width:100%;accent-color:#0f766e;margin:10px 0}
+  p{margin:8px 0;color:#475569;font-size:14px;line-height:1.55}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>🧪 Mô phỏng Các trạng thái của nước (Rắn – Lỏng – Khí)</h1>
+    <div class="presets">
+      <button class="pbtn active" data-t="-10">❄️ Thể rắn (-10°C)</button>
+      <button class="pbtn" data-t="25">💧 Thể lỏng (25°C)</button>
+      <button class="pbtn" data-t="120">💨 Thể khí (120°C)</button>
+    </div>
+  </header>
+  <div class="stage">
+    <canvas id="cv" width="460" height="310"></canvas>
+    <div class="info">
+      <div class="badge" id="stateBadge" style="background:#dbeafe;color:#1e40af">THỂ RẮN (Nước đá)</div>
+      <div class="temp" id="tempVal">-10 °C</div>
+      <label style="font-size:13px;font-weight:700;color:#334155">Điều chỉnh nhiệt độ (-20°C → 140°C)</label>
+      <input id="temp" type="range" min="-20" max="140" value="-10" />
+      <p id="desc"></p>
+    </div>
+  </div>
+</div>
+<script>
+const cv = document.getElementById("cv"), ctx = cv.getContext("2d");
+const N = 36, cols = 6, r = 10;
+let temp = -10;
+const pts = Array.from({length:N}, (_, i) => {
+  const gx = 125 + (i % cols) * 42;
+  const gy = 135 + Math.floor(i / cols) * 26;
+  return { gx, gy, x: gx, y: gy, vx: (Math.random()-.5)*2, vy: (Math.random()-.5)*2 };
+});
+function setTemp(t){
+  temp = t;
+  document.getElementById("temp").value = t;
+  document.getElementById("tempVal").textContent = `${t} °C`;
+  const badge = document.getElementById("stateBadge"), desc = document.getElementById("desc");
+  if(t < 0){
+    badge.textContent = "THỂ RẮN (Nước đá)"; badge.style.background="#dbeafe"; badge.style.color="#1e40af";
+    desc.textContent = "Các phân tử xếp chặt theo trật tự cố định, chỉ dao động nhẹ quanh vị trí cân bằng. Chất rắn có hình dạng và thể tích xác định.";
+  } else if(t < 100){
+    badge.textContent = "THỂ LỎNG (Nước)"; badge.style.background="#ccfbf1"; badge.style.color="#115e59";
+    desc.textContent = "Các phân tử trượt lên nhau tự do nhưng vẫn giữ khoảng cách gần ở đáy bình. Chất lỏng có thể tích xác định, hình dạng theo bình chứa.";
+  } else {
+    badge.textContent = "THỂ KHÍ (Hơi nước)"; badge.style.background="#ede9fe"; badge.style.color="#5b21b6";
+    desc.textContent = "Nhiệt độ cao làm các phân tử chuyển động hỗn loạn rất nhanh, tách xa nhau và lan tỏa đầy toàn bộ bình chứa.";
+  }
+  document.querySelectorAll(".pbtn").forEach(b => b.classList.toggle("active", +b.dataset.t === t));
+}
+document.getElementById("temp").addEventListener("input", e => setTemp(+e.target.value));
+document.querySelectorAll(".pbtn").forEach(b => b.onclick = () => setTemp(+b.dataset.t));
+setTemp(-10);
+
+function tick(){
+  ctx.clearRect(0,0,cv.width,cv.height);
+  const bg = temp < 0 ? "#0f172a" : temp < 100 ? "#0c2435" : "#221433";
+  ctx.fillStyle = bg; ctx.fillRect(0,0,cv.width,cv.height);
+  const speed = temp < 0 ? 0.5 : temp < 100 ? 1.2 + temp/60 : 3.2 + (temp-100)/25;
+  for(const p of pts){
+    if(temp < 0){
+      p.x += (p.gx - p.x)*0.15 + (Math.random()-.5)*1.4;
+      p.y += (p.gy - p.y)*0.15 + (Math.random()-.5)*1.4;
+    } else if(temp < 100){
+      p.vx += (Math.random()-.5)*0.4; p.vy += (Math.random()-.5)*0.4 + 0.08;
+      const m = Math.hypot(p.vx, p.vy) || 1;
+      if(m > speed){ p.vx = p.vx/m*speed; p.vy = p.vy/m*speed; }
+      p.x += p.vx; p.y += p.vy;
+      if(p.x < 18){ p.x=18; p.vx*=-1; } if(p.x > cv.width-18){ p.x=cv.width-18; p.vx*=-1; }
+      if(p.y < 140){ p.y=140; p.vy=Math.abs(p.vy); } if(p.y > cv.height-18){ p.y=cv.height-18; p.vy*=-0.8; }
+    } else {
+      const m = Math.hypot(p.vx, p.vy) || 1;
+      p.vx = p.vx/m*speed; p.vy = p.vy/m*speed;
+      p.x += p.vx; p.y += p.vy;
+      if(p.x < 16 || p.x > cv.width-16) p.vx *= -1;
+      if(p.y < 16 || p.y > cv.height-16) p.vy *= -1;
+      p.x = Math.max(16, Math.min(cv.width-16, p.x));
+      p.y = Math.max(16, Math.min(cv.height-16, p.y));
+    }
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, r, 0, Math.PI*2);
+    ctx.fillStyle = temp < 0 ? "#60a5fa" : temp < 100 ? "#2dd4bf" : "#c084fc";
+    ctx.fill();
+    ctx.beginPath(); ctx.arc(p.x-3, p.y-3, 3, 0, Math.PI*2); ctx.fillStyle="rgba(255,255,255,.65)"; ctx.fill();
+  }
+  requestAnimationFrame(tick);
+}
+tick();
+</script>
+</body>
+</html>

@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Thí nghiệm Mạch điện một chiều</title>
+<style>
+  *{box-sizing:border-box;font-family:"Segoe UI",system-ui,sans-serif}
+  body{margin:0;min-height:100vh;background:linear-gradient(135deg,#fef9c3,#ccfbf1);color:#0f172a;padding:16px;display:flex;align-items:center;justify-content:center}
+  .app{width:100%;max-width:860px;background:#fff;border-radius:22px;padding:20px;box-shadow:0 14px 40px rgba(15,23,42,.12)}
+  h1{margin:0 0 12px;font-size:21px;color:#0f766e}
+  .grid{display:grid;grid-template-columns:1.35fr 1fr;gap:18px;align-items:center}
+  @media(max-width:680px){.grid{grid-template-columns:1fr}}
+  .board{background:#f8fafc;border:2px solid #cbd5e1;border-radius:18px;padding:10px}
+  .ctrl{background:#f8fafc;border:1.5px solid #e2e8f0;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px}
+  .row{display:flex;justify-content:space-between;font-weight:700;font-size:14px}
+  input[type=range]{width:100%;accent-color:#0f766e}
+  .sw{border:0;border-radius:12px;padding:12px 16px;font-weight:800;font-size:15px;cursor:pointer;transition:.15s}
+  .sw.on{background:#0f766e;color:#fff}
+  .sw.off{background:#e2e8f0;color:#334155}
+  .meter{background:#0f172a;color:#2dd4bf;border-radius:14px;padding:12px;text-align:center;font-family:monospace;font-size:24px;font-weight:800}
+</style>
+</head>
+<body>
+<div class="app">
+  <h1>💡 Thí nghiệm Lắp mạch điện một chiều (Định luật Ôm: I = U / R)</h1>
+  <div class="grid">
+    <div class="board">
+      <svg id="svg" viewBox="0 0 480 300" width="100%">
+        <defs><radialGradient id="gl"><stop offset="0" stop-color="#fde047" stop-opacity="0.95"/><stop offset="1" stop-color="#fde047" stop-opacity="0"/></radialGradient></defs>
+        <circle id="glow" cx="240" cy="70" r="70" fill="url(#gl)" opacity="0.6"/>
+        <path d="M70 230 V70 H205 M275 70 H410 V135 M410 180 V230 H285 M195 230 H70" stroke="#0f766e" stroke-width="7" fill="none" stroke-linejoin="round"/>
+        <!-- Bóng đèn -->
+        <circle id="bulb" cx="240" cy="70" r="30" fill="#fef08a" stroke="#ca8a04" stroke-width="4"/>
+        <path d="M228 74 l12 -20 l12 20" stroke="#a16207" stroke-width="3" fill="none"/>
+        <!-- Nguồn pin -->
+        <rect x="195" y="208" width="90" height="44" rx="8" fill="#1e293b"/>
+        <rect x="200" y="213" width="44" height="34" rx="4" fill="#f59e0b"/>
+        <text x="220" y="236" fill="#1e293b" font-size="16" font-weight="800" text-anchor="middle">+</text>
+        <text x="264" y="236" fill="#fff" font-size="18" font-weight="800" text-anchor="middle">−</text>
+        <!-- Ampe kế -->
+        <circle cx="70" cy="150" r="28" fill="#fff" stroke="#0f766e" stroke-width="4"/>
+        <text x="70" y="156" fill="#0f766e" font-size="18" font-weight="800" text-anchor="middle">A</text>
+        <!-- Công tắc -->
+        <circle cx="410" cy="135" r="7" fill="#0f766e"/>
+        <circle cx="410" cy="180" r="7" fill="#0f766e"/>
+        <line id="arm" x1="410" y1="135" x2="410" y2="180" stroke="#dc2626" stroke-width="6" stroke-linecap="round"/>
+        <g id="electrons"></g>
+      </svg>
+    </div>
+    <div class="ctrl">
+      <button id="toggle" class="sw on">⚡ Công tắc K: ĐANG ĐÓNG</button>
+      <div>
+        <div class="row"><span>Hiệu điện thế nguồn (U)</span><span id="uVal">6.0 V</span></div>
+        <input id="u" type="range" min="1.5" max="12" step="1.5" value="6" />
+      </div>
+      <div>
+        <div class="row"><span>Điện trở bóng đèn (R)</span><span id="rVal">10 Ω</span></div>
+        <input id="r" type="range" min="5" max="30" step="5" value="10" />
+      </div>
+      <div class="meter" id="meter">I = 0.60 A</div>
+      <div id="note" style="font-size:13px;color:#475569">Tăng số pin (U) hoặc giảm điện trở (R) để quan sát cường độ dòng điện và độ sáng bóng đèn thay đổi.</div>
+    </div>
+  </div>
+</div>
+<script>
+let closed = true, t = 0;
+const pathPts = [[70,230],[70,70],[410,70],[410,230],[70,230]];
+function posAt(frac){
+  const segs = [160,340,160,340], total = 1000;
+  let d = (frac % 1 + 1) % 1 * total;
+  for(let i=0;i<4;i++){
+    if(d <= segs[i]){
+      const k = d/segs[i];
+      return [pathPts[i][0] + (pathPts[i+1][0]-pathPts[i][0])*k, pathPts[i][1] + (pathPts[i+1][1]-pathPts[i][1])*k];
+    }
+    d -= segs[i];
+  }
+  return [70,230];
+}
+const elGroup = document.getElementById("electrons");
+const dots = Array.from({length:14}, (_,i)=>{
+  const c = document.createElementNS("http://www.w3.org/2000/svg","circle");
+  c.setAttribute("r","4.5"); c.setAttribute("fill","#38bdf8");
+  elGroup.appendChild(c); return { el: c, off: i/14 };
+});
+function read(){
+  const u = +document.getElementById("u").value, r = +document.getElementById("r").value;
+  document.getElementById("uVal").textContent = u.toFixed(1) + " V";
+  document.getElementById("rVal").textContent = r + " Ω";
+  const I = closed ? u/r : 0;
+  document.getElementById("meter").textContent = `I = ${I.toFixed(2)} A`;
+  const bright = Math.min(1, I / 1.2);
+  document.getElementById("glow").setAttribute("opacity", bright.toFixed(2));
+  document.getElementById("bulb").setAttribute("fill", closed ? `rgba(254,240,138,${0.35 + bright*0.65})` : "#e2e8f0");
+  document.getElementById("arm").setAttribute("x2", closed ? "410" : "442");
+  document.getElementById("arm").setAttribute("y2", closed ? "180" : "162");
+  return I;
+}
+document.getElementById("toggle").onclick = (e) => {
+  closed = !closed;
+  e.target.className = "sw " + (closed ? "on" : "off");
+  e.target.textContent = closed ? "⚡ Công tắc K: ĐANG ĐÓNG" : "🔌 Công tắc K: ĐANG NGẮT";
+  read();
+};
+document.getElementById("u").oninput = read;
+document.getElementById("r").oninput = read;
+function loop(){
+  const I = read();
+  t += I * 0.004;
+  dots.forEach(d => {
+    const [x,y] = posAt(d.off + t);
+    d.el.setAttribute("cx", x.toFixed(1));
+    d.el.setAttribute("cy", y.toFixed(1));
+    d.el.setAttribute("opacity", closed ? "1" : "0.25");
+  });
+  requestAnimationFrame(loop);
+}
+loop();
+</script>
+</body>
+</html>

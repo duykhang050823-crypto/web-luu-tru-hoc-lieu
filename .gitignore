@@ -1,0 +1,17 @@
+node_modules/
+dist/
+
+# Biến môi trường thật (giữ lại .env.example)
+.env
+.env.local
+.env.*.local
+
+# Hệ điều hành & log
+.DS_Store
+Thumbs.db
+*.log
+
+# Thư mục kiểm thử & skill cục bộ
+test-results/
+playwright-report/
+.agents/

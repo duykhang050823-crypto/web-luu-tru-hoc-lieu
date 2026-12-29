@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Khám phá Phân số trực quan</title>
+<style>
+  *{box-sizing:border-box;font-family:"Segoe UI",system-ui,sans-serif}
+  body{margin:0;min-height:100vh;background:linear-gradient(135deg,#ffedd5,#f5f3ff,#e0f2fe);color:#0f172a;padding:16px;display:flex;align-items:center;justify-content:center}
+  .app{width:100%;max-width:880px;background:#fff;border-radius:22px;padding:22px;box-shadow:0 14px 40px rgba(15,23,42,.12)}
+  h1{margin:0 0 14px;font-size:22px;color:#0f766e}
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  @media(max-width:680px){.cols{grid-template-columns:1fr}}
+  .panel{background:#f8fafc;border:1.5px solid #e2e8f0;border-radius:18px;padding:16px;display:flex;flex-direction:column;align-items:center;gap:12px}
+  .frac{display:inline-flex;flex-direction:column;align-items:center;font-size:32px;font-weight:900;line-height:1.1}
+  .frac span:first-child{border-bottom:3px solid #0f172a;padding:0 12px 2px}
+  .ctrl{display:flex;align-items:center;gap:10px;width:100%;justify-content:space-between;background:#fff;padding:8px 12px;border-radius:12px;border:1px solid #e2e8f0}
+  .ctrl input{flex:1;accent-color:#0f766e}
+  .bar{width:100%;height:34px;border-radius:10px;overflow:hidden;display:flex;border:2px solid #cbd5e1;background:#fff}
+  .bar div{flex:1;border-right:1.5px solid #fff;transition:.2s}
+  .compare{margin-top:16px;background:#ccfbf1;color:#115e59;padding:14px 18px;border-radius:14px;text-align:center;font-size:18px;font-weight:800}
+</style>
+</head>
+<body>
+<div class="app">
+  <h1>🍕 Mô phỏng Phân số &amp; So sánh phân số</h1>
+  <div class="cols">
+    <div class="panel" id="p1">
+      <strong style="color:#ea580c">Phân số A</strong>
+      <svg id="svg1" width="190" height="190" viewBox="0 0 200 200"></svg>
+      <div class="bar" id="bar1"></div>
+      <div class="frac"><span id="n1v">1</span><span id="d1v">2</span></div>
+      <div class="ctrl"><label>Tử số</label><input id="n1" type="range" min="0" max="8" value="1" /></div>
+      <div class="ctrl"><label>Mẫu số</label><input id="d1" type="range" min="1" max="12" value="2" /></div>
+    </div>
+    <div class="panel" id="p2">
+      <strong style="color:#7c3aed">Phân số B</strong>
+      <svg id="svg2" width="190" height="190" viewBox="0 0 200 200"></svg>
+      <div class="bar" id="bar2"></div>
+      <div class="frac"><span id="n2v">2</span><span id="d2v">4</span></div>
+      <div class="ctrl"><label>Tử số</label><input id="n2" type="range" min="0" max="8" value="2" /></div>
+      <div class="ctrl"><label>Mẫu số</label><input id="d2" type="range" min="1" max="12" value="4" /></div>
+    </div>
+  </div>
+  <div class="compare" id="cmp">1/2 = 2/4 — Hai phân số bằng nhau!</div>
+</div>
+<script>
+function drawPie(svg, num, den, fill, empty){
+  svg.innerHTML = "";
+  const cx=100, cy=100, r=86;
+  if(den === 1){
+    svg.innerHTML = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${num>=1?fill:empty}" stroke="#fff" stroke-width="4"/>`;
+    return;
+  }
+  let out = "";
+  for(let i=0;i<den;i++){
+    const a0 = (2*Math.PI*i)/den - Math.PI/2;
+    const a1 = (2*Math.PI*(i+1))/den - Math.PI/2;
+    const x0 = cx + r*Math.cos(a0), y0 = cy + r*Math.sin(a0);
+    const x1 = cx + r*Math.cos(a1), y1 = cy + r*Math.sin(a1);
+    const large = (a1-a0) > Math.PI ? 1 : 0;
+    out += `<path d="M${cx} ${cy} L${x0.toFixed(1)} ${y0.toFixed(1)} A${r} ${r} 0 ${large} 1 ${x1.toFixed(1)} ${y1.toFixed(1)} Z" fill="${i<num?fill:empty}" stroke="#fff" stroke-width="3"/>`;
+  }
+  svg.innerHTML = out;
+}
+function drawBar(el, num, den, fill, empty){
+  el.innerHTML = "";
+  for(let i=0;i<den;i++){
+    const d = document.createElement("div");
+    d.style.background = i<num ? fill : empty;
+    el.appendChild(d);
+  }
+}
+function update(){
+  const d1 = +document.getElementById("d1").value, d2 = +document.getElementById("d2").value;
+  const n1El = document.getElementById("n1"), n2El = document.getElementById("n2");
+  n1El.max = d1; n2El.max = d2;
+  const n1 = Math.min(+n1El.value, d1), n2 = Math.min(+n2El.value, d2);
+  n1El.value = n1; n2El.value = n2;
+  document.getElementById("n1v").textContent = n1; document.getElementById("d1v").textContent = d1;
+  document.getElementById("n2v").textContent = n2; document.getElementById("d2v").textContent = d2;
+  drawPie(document.getElementById("svg1"), n1, d1, "#f97316", "#ffedd5");
+  drawBar(document.getElementById("bar1"), n1, d1, "#f97316", "#ffedd5");
+  drawPie(document.getElementById("svg2"), n2, d2, "#8b5cf6", "#ede9fe");
+  drawBar(document.getElementById("bar2"), n2, d2, "#8b5cf6", "#ede9fe");
+  const diff = n1*d2 - n2*d1;
+  const sign = diff === 0 ? "=" : diff > 0 ? ">" : "<";
+  const text = diff === 0 ? "Hai phân số bằng nhau!" : diff > 0 ? "Phân số A lớn hơn phân số B" : "Phân số A nhỏ hơn phân số B";
+  document.getElementById("cmp").textContent = `${n1}/${d1}  ${sign}  ${n2}/${d2}  —  ${text} (${Math.round(n1/d1*100)}% vs ${Math.round(n2/d2*100)}%)`;
+}
+["n1","d1","n2","d2"].forEach(id => document.getElementById(id).addEventListener("input", update));
+update();
+</script>
+</body>
+</html>

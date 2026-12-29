@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Vòng tuần hoàn của nước</title>
+<style>
+  *{box-sizing:border-box;font-family:"Segoe UI",system-ui,sans-serif}
+  body{margin:0;min-height:100vh;background:linear-gradient(135deg,#bae6fd,#e0e7ff);color:#0f172a;padding:16px;display:flex;align-items:center;justify-content:center}
+  .app{width:100%;max-width:860px;background:#fff;border-radius:22px;padding:20px;box-shadow:0 14px 40px rgba(15,23,42,.12)}
+  h1{margin:0 0 12px;font-size:21px;color:#0f766e}
+  .steps{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+  .sbtn{border:2px solid #cbd5e1;background:#f8fafc;border-radius:12px;padding:8px 14px;font-weight:700;cursor:pointer}
+  .sbtn.active{background:#0f766e;color:#fff;border-color:#0f766e}
+  .scene{position:relative;border-radius:18px;overflow:hidden;border:2px solid #bae6fd}
+  .card{margin-top:14px;background:#f0fdfa;border:1.5px solid #99f6e4;border-radius:14px;padding:14px 16px}
+  .card h2{margin:0 0 6px;font-size:17px;color:#115e59}
+  .card p{margin:0;font-size:14.5px;color:#334155;line-height:1.55}
+  @keyframes rise{0%{transform:translateY(0);opacity:.9}100%{transform:translateY(-90px);opacity:0}}
+  @keyframes fall{0%{transform:translateY(0);opacity:.95}100%{transform:translateY(95px);opacity:0}}
+  .vapor{animation:rise 2.2s infinite ease-in}
+  .rain{animation:fall 1.3s infinite linear}
+</style>
+</head>
+<body>
+<div class="app">
+  <h1>🌧️ Khám phá Vòng tuần hoàn của nước trong tự nhiên</h1>
+  <div class="steps" id="steps"></div>
+  <div class="scene">
+    <svg viewBox="0 0 800 360" width="100%" style="display:block">
+      <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7dd3fc"/><stop offset="1" stop-color="#e0f2fe"/></linearGradient></defs>
+      <rect width="800" height="360" fill="url(#sky)"/>
+      <circle cx="105" cy="75" r="42" fill="#fbbf24"/>
+      <g id="gCloud" fill="#fff"><ellipse cx="420" cy="85" rx="68" ry="30"/><ellipse cx="475" cy="75" rx="52" ry="34"/><ellipse cx="520" cy="90" rx="56" ry="26"/></g>
+      <g id="gDarkCloud" fill="#94a3b8" opacity="0.9"><ellipse cx="620" cy="95" rx="65" ry="28"/><ellipse cx="670" cy="85" rx="50" ry="30"/></g>
+      <!-- Núi & biển -->
+      <path d="M460 270 L590 140 L675 215 L740 165 L800 230 V360 H460 Z" fill="#15803d"/>
+      <path d="M0 265 Q230 245 480 280 V360 H0 Z" fill="#0284c7"/>
+      <path d="M640 220 C 590 280, 530 285, 470 295" stroke="#38bdf8" stroke-width="14" fill="none" stroke-linecap="round"/>
+      <!-- Bốc hơi -->
+      <g id="gVapor" stroke="#0369a1" stroke-width="4" fill="none" stroke-linecap="round">
+        <path class="vapor" d="M160 250 q-10 -20 0 -40"/><path class="vapor" style="animation-delay:.6s" d="M220 255 q10 -20 0 -40"/><path class="vapor" style="animation-delay:1.2s" d="M280 250 q-10 -20 0 -40"/>
+      </g>
+      <!-- Mưa -->
+      <g id="gRain" stroke="#2563eb" stroke-width="4" stroke-linecap="round">
+        <line class="rain" x1="595" y1="125" x2="587" y2="145"/><line class="rain" style="animation-delay:.4s" x1="635" y1="125" x2="627" y2="145"/><line class="rain" style="animation-delay:.8s" x1="675" y1="125" x2="667" y2="145"/>
+      </g>
+      <!-- Điểm nhấn tương tác -->
+      <g id="pins" style="cursor:pointer"></g>
+    </svg>
+  </div>
+  <div class="card">
+    <h2 id="title"></h2>
+    <p id="text"></p>
+  </div>
+</div>
+<script>
+const STAGES = [
+  { id:0, label:"1. Bốc hơi", x:220, y:215, title:"Giai đoạn 1: Bốc hơi (Bay hơi)", text:"Dưới ánh nắng Mặt Trời, nước ở sông, hồ, ao, biển nóng lên và bay hơi vào không khí thành hơi nước vô hình." },
+  { id:1, label:"2. Ngưng tụ", x:475, y:82, title:"Giai đoạn 2: Ngưng tụ tạo thành mây", text:"Hơi nước bay lên cao gặp lạnh sẽ ngưng tụ thành những hạt nước nhỏ li ti, kết hợp lại tạo thành các đám mây trắng rồi mây đen." },
+  { id:2, label:"3. Mưa rơi", x:635, y:160, title:"Giai đoạn 3: Mưa rơi xuống mặt đất", text:"Khi các hạt nước trong đám mây hợp lại đủ nặng, chúng rơi xuống mặt đất tạo thành mưa (hoặc tuyết ở vùng lạnh)." },
+  { id:3, label:"4. Dòng chảy", x:555, y:280, title:"Giai đoạn 4: Dòng chảy quay về biển", text:"Nước mưa thấm xuống đất hoặc chảy theo suối, sông đổ về ao, hồ, biển — rồi lại tiếp tục bay hơi, khép kín vòng tuần hoàn không ngừng." }
+];
+let active = 0;
+const stepsEl = document.getElementById("steps"), pinsEl = document.getElementById("pins");
+function render(){
+  stepsEl.innerHTML = ""; pinsEl.innerHTML = "";
+  STAGES.forEach((s,i)=>{
+    const b = document.createElement("button");
+    b.className = "sbtn" + (i===active ? " active" : "");
+    b.textContent = s.label;
+    b.onclick = () => { active = i; render(); };
+    stepsEl.appendChild(b);
+
+    const g = document.createElementNS("http://www.w3.org/2000/svg","g");
+    g.onclick = () => { active = i; render(); };
+    const c = document.createElementNS("http://www.w3.org/2000/svg","circle");
+    c.setAttribute("cx", s.x); c.setAttribute("cy", s.y); c.setAttribute("r", i===active ? 20 : 15);
+    c.setAttribute("fill", i===active ? "#f59e0b" : "#0f766e"); c.setAttribute("stroke","#fff"); c.setAttribute("stroke-width","3");
+    const t = document.createElementNS("http://www.w3.org/2000/svg","text");
+    t.setAttribute("x", s.x); t.setAttribute("y", s.y + 6); t.setAttribute("text-anchor","middle");
+    t.setAttribute("fill","#fff"); t.setAttribute("font-weight","800"); t.setAttribute("font-size","15");
+    t.textContent = i+1;
+    g.appendChild(c); g.appendChild(t); pinsEl.appendChild(g);
+  });
+  document.getElementById("title").textContent = STAGES[active].title;
+  document.getElementById("text").textContent = STAGES[active].text;
+}
+render();
+</script>
+</body>
+</html>

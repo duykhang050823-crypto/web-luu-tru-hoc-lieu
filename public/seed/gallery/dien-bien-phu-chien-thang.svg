@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="800" viewBox="0 0 1280 800" role="img" aria-label="Lá cờ chiến thắng trên nóc hầm">
+<title>Lá cờ chiến thắng trên nóc hầm</title>
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fde68a"/><stop offset="1" stop-color="#fecaca"/></linearGradient>
+  <filter id="sh" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="14" stdDeviation="16" flood-color="#0f172a" flood-opacity="0.18"/></filter>
+  <filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="30"/></filter>
+  <radialGradient id="glow"><stop offset="0" stop-color="#fff7c2"/><stop offset="0.45" stop-color="#fde047" stop-opacity="0.85"/><stop offset="1" stop-color="#fde047" stop-opacity="0"/></radialGradient>
+</defs>
+<rect width="1280" height="800" fill="url(#bg)"/>
+<circle cx="120" cy="110" r="160" fill="#ffffff" opacity="0.28" filter="url(#soft)"/>
+<circle cx="1160" cy="700" r="200" fill="#ffffff" opacity="0.22" filter="url(#soft)"/>
+<path d="M640 360 L1540 360 L1522.0599200571173 538.8023977155551 Z" fill="#ffffff" opacity="0.25"/><path d="M640 360 L1419.4228634059948 810 L1314.4850995717572 955.8773787077981 Z" fill="#ffffff" opacity="0.25"/><path d="M640 360 L1090 1139.4228634059946 L926.1825413493195 1213.2874972873124 Z" fill="#ffffff" opacity="0.25"/><path d="M640 360 L640 1260 L461.197602284445 1242.0599200571173 Z" fill="#ffffff" opacity="0.25"/><path d="M640 360 L190.00000000000023 1139.4228634059948 L44.122621292201984 1034.4850995717572 Z" fill="#ffffff" opacity="0.25"/><path d="M640 360 L-139.4228634059948 810 L-213.28749728731248 646.1825413493191 Z" fill="#ffffff" opacity="0.25"/><path d="M640 360 L-260 360.0000000000001 L-242.05992005711744 181.19760228444486 Z" fill="#ffffff" opacity="0.25"/><path d="M640 360 L-139.42286340599492 -89.99999999999977 L-34.48509957175736 -235.87737870779802 Z" fill="#ffffff" opacity="0.25"/><path d="M640 360 L189.9999999999996 -419.4228634059947 L353.81745865068046 -493.28749728731225 Z" fill="#ffffff" opacity="0.25"/><path d="M640 360 L639.9999999999999 -540 L818.8023977155551 -522.0599200571174 Z" fill="#ffffff" opacity="0.25"/><path d="M640 360 L1090 -419.4228634059947 L1235.8773787077985 -314.48509957175713 Z" fill="#ffffff" opacity="0.25"/><path d="M640 360 L1419.4228634059946 -90.0000000000004 L1493.2874972873124 73.81745865068035 Z" fill="#ffffff" opacity="0.25"/>
+<path d="M240 800 V600 Q640 470 1040 600 V800 Z" fill="#57534e"/>
+<path d="M300 600 Q640 500 980 600" stroke="#78716c" stroke-width="16" fill="none"/>
+<rect x="520" y="610" width="240" height="70" rx="12" fill="#292524"/>
+<line x1="640" y1="560" x2="640" y2="140" stroke="#44403c" stroke-width="12" stroke-linecap="round"/>
+<g transform="translate(646 140)"><path d="M0 0 C 99 -18, 198 18, 330 0 L 330 210 C 198 228, 99 192, 0 210 Z" fill="#da251d"/><polygon points="165.0,42.0 180.6,83.6 224.9,85.5 190.2,113.2 202.0,156.0 165.0,131.5 128.0,156.0 139.8,113.2 105.1,85.5 149.4,83.6" fill="#ffde00"/></g>
+<g transform="translate(470 520) scale(1.2)"><circle cx="0" cy="0" r="22" fill="#3f2d1d"/><path d="M-34 -6 a34 30 0 0 1 68 0 Z" fill="#4d7c0f"/><rect x="-38" y="-8" width="76" height="8" rx="4" fill="#3f6212"/><path d="M-26 22 h52 l14 90 h-80 Z" fill="#4d7c0f"/><path d="M-40 -10 l-12 -20 M30 -18 l12 -22 M0 -34 l0 -18" stroke="#65a30d" stroke-width="6" stroke-linecap="round"/></g><g transform="translate(800 520) scale(1.2)"><circle cx="0" cy="0" r="22" fill="#3f2d1d"/><path d="M-34 -6 a34 30 0 0 1 68 0 Z" fill="#4d7c0f"/><rect x="-38" y="-8" width="76" height="8" rx="4" fill="#3f6212"/><path d="M-26 22 h52 l14 90 h-80 Z" fill="#4d7c0f"/><path d="M-40 -10 l-12 -20 M30 -18 l12 -22 M0 -34 l0 -18" stroke="#65a30d" stroke-width="6" stroke-linecap="round"/></g>
+<path d="M430 470 l-40 -70 M840 470 l40 -70" stroke="#4d7c0f" stroke-width="16" stroke-linecap="round"/>
+<path transform="translate(260 180) scale(1.2)" d="M0 -22 L6 -6 L22 0 L6 6 L0 22 L-6 6 L-22 0 L-6 -6 Z" fill="#ffffff"/><path transform="translate(1060 220) scale(1)" d="M0 -22 L6 -6 L22 0 L6 6 L0 22 L-6 6 L-22 0 L-6 -6 Z" fill="#ffffff"/>
+</svg>
