@@ -186,28 +186,28 @@ function LearningStudioDiorama({
       bookRef.current.scale.setScalar(s);
     }
 
-    // 2. Ngôi sao tri thức
+    // 2. Ngôi sao tri thức (giữ trong khung an toàn, không chạm mép trên)
     if (starRef.current) {
       const pulse = b("star");
-      starRef.current.position.y = 0.88 + Math.sin(t * 1.5 + 0.6) * 0.09 + pulse * 0.14;
+      starRef.current.position.y = 0.78 + Math.sin(t * 1.5 + 0.6) * 0.075 + pulse * 0.12;
       starRef.current.rotation.y = t * 0.6 + pulse * 1.8;
       starRef.current.rotation.z = Math.sin(t * 1.1) * 0.1;
-      starRef.current.scale.setScalar(1 + pulse * 0.18);
+      starRef.current.scale.setScalar(1 + pulse * 0.16);
     }
 
     // 3. Mảnh ghép trò chơi 3D (trái)
     if (puzzleRef.current) {
       const pulse = b("puzzle");
-      puzzleRef.current.position.y = 0.26 + Math.sin(t * 1.25 + 1.4) * 0.1 + pulse * 0.12;
+      puzzleRef.current.position.y = 0.24 + Math.sin(t * 1.25 + 1.4) * 0.08 + pulse * 0.1;
       puzzleRef.current.rotation.z = -0.22 + Math.sin(t * 0.9) * 0.12;
       puzzleRef.current.rotation.y = 0.35 + Math.sin(t * 0.65) * 0.25 + pulse * 1.6;
-      puzzleRef.current.scale.setScalar(1 + pulse * 0.16);
+      puzzleRef.current.scale.setScalar(1 + pulse * 0.14);
     }
 
     // 4. Bóng đèn tri thức phát sáng nhẹ (trái trên)
     if (bulbRef.current) {
       const pulse = b("bulb");
-      bulbRef.current.position.y = 0.76 + Math.sin(t * 1.45 + 3.1) * 0.08 + pulse * 0.1;
+      bulbRef.current.position.y = 0.68 + Math.sin(t * 1.45 + 3.1) * 0.07 + pulse * 0.1;
       bulbRef.current.rotation.z = 0.16 + Math.sin(t * 1.05) * 0.1;
       bulbRef.current.scale.setScalar(1 + pulse * 0.14);
     }
@@ -215,7 +215,7 @@ function LearningStudioDiorama({
     // 5. Hình cầu acrylic bán trong suốt (phải trên)
     if (sphereRef.current) {
       const pulse = b("sphere");
-      sphereRef.current.position.y = 0.46 + Math.sin(t * 1.35 + 2.4) * 0.09 + pulse * 0.1;
+      sphereRef.current.position.y = 0.42 + Math.sin(t * 1.35 + 2.4) * 0.08 + pulse * 0.1;
       sphereRef.current.rotation.y = t * 0.4;
       sphereRef.current.scale.setScalar(1 + pulse * 0.14);
     }
@@ -223,29 +223,29 @@ function LearningStudioDiorama({
     // 6. Máy bay giấy gấp sắc nét (trên phải gần sao)
     if (planeRef.current) {
       const pulse = b("plane");
-      planeRef.current.position.y = 0.82 + Math.sin(t * 1.65 + 4.4) * 0.08 + pulse * 0.12;
-      planeRef.current.position.x = 1.15 + Math.cos(t * 0.8) * 0.06;
+      planeRef.current.position.y = 0.72 + Math.sin(t * 1.65 + 4.4) * 0.07 + pulse * 0.1;
+      planeRef.current.position.x = 0.98 + Math.cos(t * 0.8) * 0.05;
       planeRef.current.rotation.z = -0.25 + Math.sin(t * 1.3) * 0.08;
       planeRef.current.rotation.y = -0.75 + Math.sin(t * 0.7) * 0.12;
     }
 
-    // 7. Bút chì 3D Tiểu học (dưới phải, tách thoáng khỏi sách)
+    // 7. Bút chì 3D Tiểu học (dưới phải, gọn trong khung nhỏ)
     if (pencilRef.current) {
       const pulse = b("pencil");
-      pencilRef.current.position.y = -0.24 + Math.sin(t * 1.2 + 5.0) * 0.07 + pulse * 0.1;
-      pencilRef.current.rotation.z = -0.62 + Math.sin(t * 0.85) * 0.07;
+      pencilRef.current.position.y = -0.2 + Math.sin(t * 1.2 + 5.0) * 0.06 + pulse * 0.1;
+      pencilRef.current.rotation.z = -0.58 + Math.sin(t * 0.85) * 0.06;
       pencilRef.current.rotation.y = 0.4 + t * 0.25;
       pencilRef.current.scale.setScalar(1 + pulse * 0.14);
     }
   });
 
-  const scale = variant === "workspace" ? 0.82 : 0.94;
+  const scale = variant === "workspace" ? 0.94 : 0.98;
   const pageColor = isDark ? "#E6EEF6" : "#F8FAFC";
   const coverColor = isDark ? "#00B0F0" : "#0077B6";
   const spineColor = isDark ? "#0077B6" : "#005F92";
 
   return (
-    <group ref={rootRef} scale={scale} position={[0, 0.1, 0]}>
+    <group ref={rootRef} scale={scale} position={[0, 0.08, 0]}>
       {/* BỆ ĐĨA ÁNH SÁNG MỜ NEO KHÔNG GIAN 3D (chuyển mượt Sáng / Tối) */}
       <group position={[0, -0.84, 0]}>
         <mesh receiveShadow>
@@ -333,7 +333,7 @@ function LearningStudioDiorama({
       <mesh
         ref={starRef}
         geometry={starGeo}
-        position={[0, 0.88, 0.08]}
+        position={[0, 0.78, 0.08]}
         onClick={(e) => {
           e.stopPropagation();
           triggerBounce("star");
@@ -351,7 +351,7 @@ function LearningStudioDiorama({
       {/* 3. MẢNH GHÉP TRÒ CHƠI 3D (PUZZLE PIECE LAM SÁNG #00B0F0) */}
       <group
         ref={puzzleRef}
-        position={[-1.62, 0.26, 0.24]}
+        position={[-1.48, 0.24, 0.24]}
         onClick={(e) => {
           e.stopPropagation();
           triggerBounce("puzzle");
@@ -365,14 +365,14 @@ function LearningStudioDiorama({
       {/* 4. BÓNG ĐÈN TRI THỨC KÍNH MỜ PHÁT SÁNG NHẸ */}
       <group
         ref={bulbRef}
-        position={[-1.08, 0.76, -0.36]}
+        position={[-0.98, 0.68, -0.32]}
         onClick={(e) => {
           e.stopPropagation();
           triggerBounce("bulb");
         }}
       >
         <mesh position={[0, 0.1, 0]}>
-          <sphereGeometry args={[0.22, 22, 22]} />
+          <sphereGeometry args={[0.21, 22, 22]} />
           <meshPhysicalMaterial
             color="#FEF08A"
             emissive="#F59E0B"
@@ -383,8 +383,8 @@ function LearningStudioDiorama({
             clearcoatRoughness={0.2}
           />
         </mesh>
-        <mesh position={[0, -0.13, 0]}>
-          <cylinderGeometry args={[0.1, 0.085, 0.13, 14]} />
+        <mesh position={[0, -0.12, 0]}>
+          <cylinderGeometry args={[0.095, 0.08, 0.12, 14]} />
           <meshStandardMaterial color="#D8D8D8" roughness={0.35} metalness={0.38} />
         </mesh>
       </group>
@@ -392,14 +392,14 @@ function LearningStudioDiorama({
       {/* 5. HÌNH CẦU ACRYLIC BÁN TRONG SUỐT (MeshPhysicalMaterial NHẸ) */}
       <group
         ref={sphereRef}
-        position={[1.66, 0.44, -0.06]}
+        position={[1.5, 0.42, -0.06]}
         onClick={(e) => {
           e.stopPropagation();
           triggerBounce("sphere");
         }}
       >
         <mesh>
-          <sphereGeometry args={[0.32, 26, 26]} />
+          <sphereGeometry args={[0.3, 26, 26]} />
           <meshPhysicalMaterial
             color={isDark ? "#7DD3FC" : "#E0F5FE"}
             roughness={0.14}
@@ -413,7 +413,7 @@ function LearningStudioDiorama({
         </mesh>
         {/* Lõi xám bạc / lam nhỏ tạo khúc xạ bên trong */}
         <mesh>
-          <sphereGeometry args={[0.13, 16, 16]} />
+          <sphereGeometry args={[0.12, 16, 16]} />
           <meshStandardMaterial color="#00B0F0" roughness={0.35} metalness={0.2} />
         </mesh>
       </group>
@@ -421,8 +421,8 @@ function LearningStudioDiorama({
       {/* 6. MÁY BAY GIẤY GẤP SẮC NÉT (nổi bật rõ trên cả nền Sáng & Tối) */}
       <group
         ref={planeRef}
-        position={[1.1, 0.82, -0.18]}
-        scale={0.96}
+        position={[0.98, 0.72, -0.16]}
+        scale={0.92}
         onClick={(e) => {
           e.stopPropagation();
           triggerBounce("plane");
@@ -441,7 +441,7 @@ function LearningStudioDiorama({
       {/* 7. CHIẾC BÚT CHÌ 3D TIỂU HỌC */}
       <group
         ref={pencilRef}
-        position={[1.72, -0.24, 0.48]}
+        position={[1.56, -0.2, 0.46]}
         onClick={(e) => {
           e.stopPropagation();
           triggerBounce("pencil");
@@ -488,7 +488,7 @@ export default function PrimaryHero3DScene({
     <Canvas
       dpr={[1, 1.5]}
       frameloop={active ? "always" : "never"}
-      camera={{ position: [0, 0.54, 5.2], fov: 35 }}
+      camera={{ position: [0, 0.48, 4.72], fov: 35 }}
       gl={{
         antialias: true,
         alpha: true,

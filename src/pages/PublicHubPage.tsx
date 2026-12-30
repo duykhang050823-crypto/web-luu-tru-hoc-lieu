@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { applyFilters, DEFAULT_FILTERS, facetOptions, filtersToParams, parseFilters, type FilterState } from "@/lib/filters";
 import { useLikedIds, usePublicResources, useToggleLike } from "@/hooks/useCatalog";
@@ -20,7 +20,6 @@ export function PublicHubPage({ onRequireAuth, onBookmark, onOpenUpload }: Publi
   const { data: resources = [], isLoading } = usePublicResources();
   const { data: likedList = [] } = useLikedIds();
   const toggleLike = useToggleLike(onRequireAuth);
-  const catalogRef = useRef<HTMLDivElement>(null);
 
   const [selected, setSelected] = useState<Resource | null>(null);
   const filters = useMemo(() => parseFilters(searchParams), [searchParams]);
@@ -86,10 +85,6 @@ export function PublicHubPage({ onRequireAuth, onBookmark, onOpenUpload }: Publi
     [setSearchParams],
   );
 
-  const handleExplore = useCallback(() => {
-    catalogRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-  }, []);
-
   const handleToggleLike = useCallback((id: string) => toggleLike.mutate(id), [toggleLike]);
 
   const filtered = useMemo(() => applyFilters(resources, filters), [resources, filters]);
@@ -101,14 +96,13 @@ export function PublicHubPage({ onRequireAuth, onBookmark, onOpenUpload }: Publi
   );
 
   return (
-    <div className="flex flex-col gap-5 sm:gap-6">
+    <div className="flex flex-col gap-4">
       <PublicPortalHero
         totalPublic={resources.length}
-        onExplore={handleExplore}
         onOpenUpload={onOpenUpload}
       />
 
-      <div ref={catalogRef} id="kho-hoc-lieu" className="scroll-mt-20 flex flex-col gap-5">
+      <div id="kho-hoc-lieu" className="scroll-mt-20 flex flex-col gap-4">
         <FilterBar
           filters={filters}
           onChange={handleFiltersChange}
