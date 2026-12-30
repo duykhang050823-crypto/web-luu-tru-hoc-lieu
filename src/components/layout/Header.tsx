@@ -101,9 +101,17 @@ export function Header({ onOpenAuth, onOpenUpload }: HeaderProps) {
               className="size-8 sm:size-9 rounded-xl shrink-0 shadow-xs transition-transform group-hover:scale-105"
             />
             <div className="min-w-0">
-              <span className="block truncate font-display text-[15px] sm:text-lg font-extrabold tracking-tight text-foreground">
-                {siteConfig.name}
-              </span>
+              <div className="flex items-center gap-2">
+                <span className="block truncate font-display text-[14px] sm:text-base xl:text-lg font-extrabold tracking-tight text-foreground">
+                  {siteConfig.name}
+                </span>
+                <span
+                  data-testid="scope-badge"
+                  className="hidden md:inline-flex items-center rounded-full border border-primary/25 bg-primary-soft px-2.5 py-0.5 text-[11px] font-bold text-primary-soft-foreground shrink-0"
+                >
+                  {siteConfig.scopeBadge}
+                </span>
+              </div>
               <span className="hidden xl:block truncate text-[11px] font-medium text-muted-foreground -mt-0.5">
                 {siteConfig.tagline}
               </span>
@@ -225,6 +233,9 @@ export function Header({ onOpenAuth, onOpenUpload }: HeaderProps) {
         <SheetContent side="left" className="max-w-xs p-0">
           <SheetHeader>
             <SheetTitle>{siteConfig.name}</SheetTitle>
+            <span className="inline-flex w-fit items-center rounded-full border border-primary/25 bg-primary-soft px-2.5 py-0.5 text-[11px] font-bold text-primary-soft-foreground">
+              {siteConfig.scopeBadge}
+            </span>
           </SheetHeader>
           <div className="flex flex-col gap-1 p-4">
             {navItems.map((item) => (

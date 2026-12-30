@@ -1,5 +1,7 @@
 import { siteConfig } from "@/config/site";
 import { GMAIL_INVALID_MESSAGE, isValidGmail, normalizeGmail } from "@/lib/auth";
+import { clampGrade, FIXED_LEVEL, FIXED_TEXTBOOK_SERIES } from "@/lib/curriculum";
+import { normalizeResourceType } from "@/lib/resource-types";
 import {
   DEMO_USER_ID,
   SEED_COLLECTION_ITEMS,
@@ -40,7 +42,7 @@ import type {
 } from "@/types";
 
 const SESSION_KEY = "khls-demo-session";
-const SEED_VERSION = 3;
+const SEED_VERSION = 4;
 
 interface StoredUser extends Profile {
   password_hash: string;
@@ -90,9 +92,10 @@ async function hashPassword(raw: string): Promise<string> {
 
 const DEFAULT_THUMB_BY_TYPE: Record<Resource["resource_type"], string> = {
   web_app: "/seed/covers/bang-cuu-chuong-vui-nhon.svg",
-  pptx_game: "/seed/covers/rung-chuong-vang-tieng-viet-3.svg",
+  game: "/seed/covers/rung-chuong-vang-tieng-viet-3.svg",
   image: "/seed/covers/cac-bo-phan-cua-cay.svg",
   khbd: "/seed/covers/khbd-toan-3-bang-nhan-6.svg",
+  worksheet: "/seed/covers/phieu-bai-tap-tu-chi-su-vat-tieng-viet-2.svg",
   other: "/seed/covers/the-chu-cai-va-van-tieng-viet-1.svg",
 };
 
@@ -119,6 +122,22 @@ export class LocalRepository implements Repository {
     const existing = await idbGetAll<Resource>("resources");
     if (existing.length === 0) {
       await idbPutMany("resources", SEED_RESOURCES);
+    } else {
+      // Nâng cấp bản ghi mẫu & chuẩn hóa dữ liệu cũ sang Tiểu học KNTT + 6 loại mới
+      const seedIds = new Set(SEED_RESOURCES.map((s) => s.id));
+      const userCreated = existing
+        .filter((r) => !seedIds.has(r.id))
+        .map((r) => {
+          const normalized: Resource = {
+            ...r,
+            resource_type: normalizeResourceType(String(r.resource_type)),
+            level: FIXED_LEVEL,
+            textbook_series: FIXED_TEXTBOOK_SERIES,
+            grade: clampGrade(Number(r.grade) || 3),
+          };
+          return { ...normalized, search_text: buildSearchText(normalized, normalized.author_name) };
+        });
+      await idbPutMany("resources", [...SEED_RESOURCES, ...userCreated]);
     }
 
     const demoUser = await idbGet<StoredUser>("users", DEMO_USER_ID);
@@ -432,10 +451,10 @@ export class LocalRepository implements Repository {
       pedagogical_notes: input.pedagogical_notes.trim(),
       resource_type: input.resource_type,
       visibility: input.visibility,
-      level: input.level,
-      grade: input.grade,
+      level: FIXED_LEVEL,
+      grade: clampGrade(input.grade),
       subject: input.subject,
-      textbook_series: input.textbook_series,
+      textbook_series: FIXED_TEXTBOOK_SERIES,
       chapter: input.chapter.trim(),
       lesson: input.lesson.trim(),
       external_url: input.external_url.trim(),
@@ -469,10 +488,10 @@ export class LocalRepository implements Repository {
       pedagogical_notes: input.pedagogical_notes.trim(),
       resource_type: input.resource_type,
       visibility: input.visibility,
-      level: input.level,
-      grade: input.grade,
+      level: FIXED_LEVEL,
+      grade: clampGrade(input.grade),
       subject: input.subject,
-      textbook_series: input.textbook_series,
+      textbook_series: FIXED_TEXTBOOK_SERIES,
       chapter: input.chapter.trim(),
       lesson: input.lesson.trim(),
       external_url: input.external_url.trim(),

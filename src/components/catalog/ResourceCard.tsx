@@ -5,15 +5,17 @@ import {
   Download,
   Edit3,
   Eye,
+  Gamepad2,
   Globe,
   HardDrive,
   Heart,
   Lock,
   MoreVertical,
   Play,
+  Printer,
   Trash2,
 } from "lucide-react";
-import { seriesLabel, subjectColor, subjectLabel } from "@/lib/curriculum";
+import { FIXED_TEXTBOOK_SHORT, subjectColor, subjectLabel } from "@/lib/curriculum";
 import { formatBytes, formatCount } from "@/lib/format";
 import { typeDef } from "@/lib/resource-types";
 import { cn } from "@/lib/utils";
@@ -59,7 +61,10 @@ export const ResourceCard = memo(function ResourceCard({
   const def = typeDef(resource.resource_type);
   const TypeIcon = def.icon;
   const color = subjectColor(resource.subject);
-  const isAmberCta = resource.resource_type === "web_app" || resource.resource_type === "image";
+  const isAmberCta =
+    resource.resource_type === "web_app" ||
+    resource.resource_type === "game" ||
+    resource.resource_type === "image";
 
   const handleLike = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -78,16 +83,20 @@ export const ResourceCard = memo(function ResourceCard({
         <HardDrive className="size-3.5" /> {formatBytes(resource.file_size)}
       </span>
     ) : (
-      <span className="text-xs text-muted-foreground">{seriesLabel(resource.textbook_series, true)}</span>
+      <span className="text-xs text-muted-foreground">{FIXED_TEXTBOOK_SHORT}</span>
     );
 
   const actionIcon =
     resource.resource_type === "web_app" ? (
       <Play className="size-3.5 fill-current" />
-    ) : resource.resource_type === "pptx_game" ? (
-      <Download className="size-3.5" />
-    ) : (
+    ) : resource.resource_type === "game" ? (
+      <Gamepad2 className="size-3.5" />
+    ) : resource.resource_type === "worksheet" ? (
+      <Printer className="size-3.5" />
+    ) : resource.resource_type === "image" ? (
       <Eye className="size-3.5" />
+    ) : (
+      <Download className="size-3.5" />
     );
 
   const ownerMenu = ownerActions ? (
@@ -169,7 +178,7 @@ export const ResourceCard = memo(function ResourceCard({
                 <span className="truncate font-semibold text-foreground/85">
                   {subjectLabel(resource.subject)} · Lớp {resource.grade}
                 </span>
-                <span className="hidden sm:inline text-muted-foreground/70">· {seriesLabel(resource.textbook_series, true)}</span>
+                <span className="hidden sm:inline text-muted-foreground/70">· {FIXED_TEXTBOOK_SHORT}</span>
               </div>
               <div className="flex items-center gap-1 shrink-0">
                 <button
@@ -320,7 +329,7 @@ export const ResourceCard = memo(function ResourceCard({
         {resource.title}
       </h3>
       <p className="mt-1 text-xs leading-relaxed text-muted-foreground line-clamp-2 flex-1">
-        {resource.description || "Học liệu giáo dục hỗ trợ giảng dạy theo chương trình GDPT 2018."}
+        {resource.description || "Học liệu số Tiểu học theo bộ sách Kết nối tri thức với cuộc sống."}
       </p>
 
       {/* Chân thẻ */}

@@ -9,7 +9,8 @@ import {
   Sparkles,
   X,
 } from "lucide-react";
-import { gradesForLevel, LEVELS, subjectsFor, TEXTBOOK_SERIES } from "@/lib/curriculum";
+import { siteConfig } from "@/config/site";
+import { PRIMARY_GRADES, subjectsForGrade } from "@/lib/curriculum";
 import {
   DEFAULT_FILTERS,
   hasActiveFilters,
@@ -21,7 +22,7 @@ import {
 } from "@/lib/filters";
 import { RESOURCE_TYPES, TYPE_FILTER_LABELS } from "@/lib/resource-types";
 import { cn } from "@/lib/utils";
-import type { Level, ResourceType, TextbookSeries } from "@/types";
+import type { Grade, ResourceType } from "@/types";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/primitives";
 import {
@@ -48,12 +49,10 @@ export function FilterBar({ filters, onChange, chapters, lessons, resultCount }:
   const [quickOpen, setQuickOpen] = useState(false);
   const searchRef = useRef<HTMLInputElement>(null);
 
-  // Đồng bộ khi URL/reset đổi từ bên ngoài
   useEffect(() => {
     setSearchDraft(filters.q);
   }, [filters.q]);
 
-  // Debounce tìm kiếm 250ms
   useEffect(() => {
     if (searchDraft === filters.q) return;
     const t = window.setTimeout(() => {
@@ -62,7 +61,6 @@ export function FilterBar({ filters, onChange, chapters, lessons, resultCount }:
     return () => window.clearTimeout(t);
   }, [searchDraft, filters, onChange]);
 
-  // Phím tắt `/` tập trung vào ô tìm kiếm
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "/" || e.ctrlKey || e.metaKey || e.altKey) return;
@@ -77,24 +75,20 @@ export function FilterBar({ filters, onChange, chapters, lessons, resultCount }:
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  const availableGrades = gradesForLevel(filters.level);
-  const availableSubjects = subjectsFor(filters.level, filters.grade);
+  const availableSubjects = subjectsForGrade(filters.grade);
   const active = hasActiveFilters(filters);
 
-  const handleLevelChange = (v: string) => {
-    const level = v === ALL ? undefined : (v as Level);
-    const nextGrades = gradesForLevel(level);
-    const grade = filters.grade && nextGrades.includes(filters.grade) ? filters.grade : undefined;
-    const nextSubjects = subjectsFor(level, grade);
-    const subject = filters.subject && nextSubjects.some((s) => s.value === filters.subject) ? filters.subject : undefined;
-    onChange({ ...filters, level, grade, subject, chapter: undefined, lesson: undefined });
-  };
-
   const handleGradeChange = (v: string) => {
-    const grade = v === ALL ? undefined : Number(v);
-    const nextSubjects = subjectsFor(filters.level, grade);
-    const subject = filters.subject && nextSubjects.some((s) => s.value === filters.subject) ? filters.subject : undefined;
-    onChange({ ...filters, grade, subject, chapter: undefined, lesson: undefined });
+    const grade = v === ALL ? undefined : (Number(v) as Grade);
+    const nextSubjects = subjectsForGrade(grade);
+    const subjectStillValid = filters.subject && nextSubjects.some((s) => s.value === filters.subject);
+    onChange({
+      ...filters,
+      grade,
+      subject: subjectStillValid ? filters.subject : undefined,
+      chapter: undefined,
+      lesson: undefined,
+    });
   };
 
   const handleSubjectChange = (v: string) => {
@@ -120,12 +114,21 @@ export function FilterBar({ filters, onChange, chapters, lessons, resultCount }:
 
   return (
     <section
-      aria-label="Tìm kiếm và bộ lọc học liệu"
+      aria-label="Tìm kiếm và bộ lọc học liệu Tiểu học"
       className="flex flex-col gap-3 rounded-2xl border border-white/75 dark:border-border bg-white/70 dark:bg-card/75 p-3.5 sm:p-4 shadow-card backdrop-blur-md"
     >
-      {/* HÀNG 1: Nhóm định dạng + Tìm kiếm + Chọn nhanh + Sắp xếp + Chế độ xem */}
+      {/* Nhãn nhận diện phạm vi trên màn hình nhỏ (desktop đã hiện trên Header) */}
+      <div className="flex items-center justify-between gap-2 md:hidden">
+        <span className="inline-flex items-center rounded-full border border-primary/25 bg-primary-soft px-2.5 py-0.5 text-[11px] font-bold text-primary-soft-foreground">
+          {siteConfig.scopeBadge}
+        </span>
+        <span className="truncate text-[11px] font-medium text-muted-foreground">
+          Kết nối tri thức với cuộc sống
+        </span>
+      </div>
+
+      {/* HÀNG 1: 6 nhóm định dạng + Tìm kiếm + Chọn nhanh + Sắp xếp + Lưới/Danh sách */}
       <div className="flex flex-wrap items-center gap-2.5">
-        {/* Dropdown chọn nhóm định dạng */}
         <Select
           value={filters.type ?? ALL}
           onValueChange={(v) => onChange({ ...filters, type: v === ALL ? undefined : (v as ResourceType) })}
@@ -145,7 +148,6 @@ export function FilterBar({ filters, onChange, chapters, lessons, resultCount }:
           </SelectContent>
         </Select>
 
-        {/* Ô tìm kiếm tiếng Việt có dấu / không dấu */}
         <div className="relative flex-1 min-w-[210px]">
           <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
           <input
@@ -173,9 +175,7 @@ export function FilterBar({ filters, onChange, chapters, lessons, resultCount }:
           )}
         </div>
 
-        {/* Cụm điều khiển bên phải */}
         <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto justify-between sm:justify-end">
-          {/* Chọn nhanh */}
           <Popover open={quickOpen} onOpenChange={setQuickOpen}>
             <PopoverTrigger asChild>
               <Button
@@ -217,7 +217,6 @@ export function FilterBar({ filters, onChange, chapters, lessons, resultCount }:
             </PopoverContent>
           </Popover>
 
-          {/* Sắp xếp */}
           <Select value={filters.sort} onValueChange={(v) => onChange({ ...filters, sort: v as SortKey })}>
             <SelectTrigger aria-label="Sắp xếp học liệu" className="h-10 w-40 rounded-full bg-card">
               <ArrowUpDown className="size-3.5 text-muted-foreground shrink-0" />
@@ -234,7 +233,6 @@ export function FilterBar({ filters, onChange, chapters, lessons, resultCount }:
             </SelectContent>
           </Select>
 
-          {/* Chuyển Lưới / Danh sách */}
           <div
             role="group"
             aria-label="Chế độ hiển thị"
@@ -274,35 +272,18 @@ export function FilterBar({ filters, onChange, chapters, lessons, resultCount }:
         </div>
       </div>
 
-      {/* HÀNG 2: Bộ lọc phân cấp liên hoàn GDPT 2018 + Bộ đếm + Xóa bộ lọc */}
+      {/* HÀNG 2: Rút gọn còn đúng 4 bộ lọc Tiểu học (Lớp 1–5 -> Môn -> Chương/chủ đề -> Bài) */}
       <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
         <div className="flex flex-wrap items-center gap-2">
-          {/* Cấp */}
-          <Select value={filters.level ?? ALL} onValueChange={handleLevelChange}>
-            <SelectTrigger aria-label="Lọc theo cấp học" className="h-9 min-w-[126px] rounded-full bg-card text-xs sm:text-sm">
-              <SelectValue placeholder="Tất cả cấp" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectGroup>
-                <SelectItem value={ALL}>Tất cả cấp</SelectItem>
-                {LEVELS.map((l) => (
-                  <SelectItem key={l.value} value={l.value}>
-                    {l.label}
-                  </SelectItem>
-                ))}
-              </SelectGroup>
-            </SelectContent>
-          </Select>
-
-          {/* Lớp */}
+          {/* Lớp 1–5 */}
           <Select value={filters.grade ? String(filters.grade) : ALL} onValueChange={handleGradeChange}>
-            <SelectTrigger aria-label="Lọc theo lớp" className="h-9 min-w-[118px] rounded-full bg-card text-xs sm:text-sm">
+            <SelectTrigger aria-label="Lọc theo lớp" className="h-9 min-w-[122px] rounded-full bg-card text-xs sm:text-sm">
               <SelectValue placeholder="Tất cả lớp" />
             </SelectTrigger>
             <SelectContent>
               <SelectGroup>
                 <SelectItem value={ALL}>Tất cả lớp</SelectItem>
-                {availableGrades.map((g) => (
+                {PRIMARY_GRADES.map((g) => (
                   <SelectItem key={g} value={String(g)}>
                     Lớp {g}
                   </SelectItem>
@@ -311,9 +292,9 @@ export function FilterBar({ filters, onChange, chapters, lessons, resultCount }:
             </SelectContent>
           </Select>
 
-          {/* Môn */}
+          {/* Môn Tiểu học theo Lớp */}
           <Select value={filters.subject ?? ALL} onValueChange={handleSubjectChange}>
-            <SelectTrigger aria-label="Lọc theo môn học" className="h-9 min-w-[138px] max-w-[210px] rounded-full bg-card text-xs sm:text-sm">
+            <SelectTrigger aria-label="Lọc theo môn học" className="h-9 min-w-[144px] max-w-[220px] rounded-full bg-card text-xs sm:text-sm">
               <SelectValue placeholder="Tất cả môn" />
             </SelectTrigger>
             <SelectContent>
@@ -334,12 +315,12 @@ export function FilterBar({ filters, onChange, chapters, lessons, resultCount }:
             onValueChange={handleChapterChange}
             disabled={chapters.length === 0}
           >
-            <SelectTrigger aria-label="Lọc theo chương hoặc chủ đề" className="h-9 min-w-[144px] max-w-[220px] rounded-full bg-card text-xs sm:text-sm">
-              <SelectValue placeholder="Tất cả chương" />
+            <SelectTrigger aria-label="Lọc theo chương hoặc chủ đề" className="h-9 min-w-[162px] max-w-[240px] rounded-full bg-card text-xs sm:text-sm">
+              <SelectValue placeholder="Tất cả chương/chủ đề" />
             </SelectTrigger>
             <SelectContent>
               <SelectGroup>
-                <SelectItem value={ALL}>Tất cả chương</SelectItem>
+                <SelectItem value={ALL}>Tất cả chương/chủ đề</SelectItem>
                 {chapters.map((ch) => (
                   <SelectItem key={ch} value={ch}>
                     {ch}
@@ -355,7 +336,7 @@ export function FilterBar({ filters, onChange, chapters, lessons, resultCount }:
             onValueChange={handleLessonChange}
             disabled={!filters.chapter || lessons.length === 0}
           >
-            <SelectTrigger aria-label="Lọc theo bài học" className="h-9 min-w-[130px] max-w-[210px] rounded-full bg-card text-xs sm:text-sm">
+            <SelectTrigger aria-label="Lọc theo bài học" className="h-9 min-w-[132px] max-w-[220px] rounded-full bg-card text-xs sm:text-sm">
               <SelectValue placeholder="Tất cả bài" />
             </SelectTrigger>
             <SelectContent>
@@ -364,26 +345,6 @@ export function FilterBar({ filters, onChange, chapters, lessons, resultCount }:
                 {lessons.map((l) => (
                   <SelectItem key={l} value={l}>
                     {l}
-                  </SelectItem>
-                ))}
-              </SelectGroup>
-            </SelectContent>
-          </Select>
-
-          {/* Bộ sách */}
-          <Select
-            value={filters.book ?? ALL}
-            onValueChange={(v) => onChange({ ...filters, book: v === ALL ? undefined : (v as TextbookSeries) })}
-          >
-            <SelectTrigger aria-label="Lọc theo bộ sách" className="h-9 min-w-[136px] rounded-full bg-card text-xs sm:text-sm">
-              <SelectValue placeholder="Tất cả bộ sách" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectGroup>
-                <SelectItem value={ALL}>Tất cả bộ sách</SelectItem>
-                {TEXTBOOK_SERIES.map((tb) => (
-                  <SelectItem key={tb.value} value={tb.value}>
-                    {tb.short} – {tb.label}
                   </SelectItem>
                 ))}
               </SelectGroup>

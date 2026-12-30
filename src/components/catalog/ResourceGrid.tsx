@@ -31,8 +31,8 @@ export function ResourceGrid({
   onToggleLike,
   onBookmark,
   ownerActions,
-  emptyTitle = "Không tìm thấy học liệu phù hợp",
-  emptyDescription = "Hãy thử bỏ bớt bộ lọc hoặc nhập từ khóa ngắn gọn hơn (có dấu hoặc không dấu đều được).",
+  emptyTitle = "Chưa tìm thấy học liệu Tiểu học phù hợp",
+  emptyDescription = "Hãy thử bỏ bớt bộ lọc, chọn lớp/môn khác hoặc đăng học liệu mới nhé!",
   onResetFilters,
   onCreateFirst,
 }: ResourceGridProps) {

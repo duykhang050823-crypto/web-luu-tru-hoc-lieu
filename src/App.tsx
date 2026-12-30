@@ -119,7 +119,7 @@ function AppShell() {
           <span>
             <strong>{siteConfig.name}</strong> · {siteConfig.tagline}
           </span>
-          <span>Hỗ trợ chuẩn chương trình GDPT 2018 · Liên hệ: {siteConfig.contactEmail}</span>
+          <span>Bộ sách Kết nối tri thức với cuộc sống (Lớp 1–5) · Liên hệ: {siteConfig.contactEmail}</span>
         </div>
       </footer>
 

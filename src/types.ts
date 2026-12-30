@@ -1,7 +1,8 @@
-export type ResourceType = "web_app" | "pptx_game" | "image" | "khbd" | "other";
+export type ResourceType = "web_app" | "game" | "image" | "khbd" | "worksheet" | "other";
 export type Visibility = "public" | "private";
-export type Level = "tieu-hoc" | "thcs" | "thpt";
-export type TextbookSeries = "kntt" | "ctst" | "canh-dieu" | "chung";
+export type Level = "Tiểu học";
+export type Grade = 1 | 2 | 3 | 4 | 5;
+export type TextbookSeries = "Kết nối tri thức với cuộc sống";
 export type UserRole = "teacher" | "admin";
 
 export interface Resource {
@@ -11,12 +12,12 @@ export interface Resource {
   title: string;
   slug: string;
   description: string;
-  /** Gợi ý khai thác trên lớp / luật chơi / mục tiêu bài học */
+  /** Gợi ý khai thác trên lớp / luật chơi / mục tiêu bài học (CV 2345) */
   pedagogical_notes: string;
   resource_type: ResourceType;
   visibility: Visibility;
   level: Level;
-  grade: number;
+  grade: Grade;
   subject: string;
   textbook_series: TextbookSeries;
   chapter: string;
@@ -68,17 +69,15 @@ export interface CollectionItem {
   added_at: string;
 }
 
-/** Dữ liệu nhập khi tạo/sửa học liệu (chưa gồm file thực) */
+/** Dữ liệu nhập khi tạo/sửa học liệu (cấp học & bộ sách cố định Tiểu học – KNTTVCS) */
 export interface ResourceInput {
   title: string;
   description: string;
   pedagogical_notes: string;
   resource_type: ResourceType;
   visibility: Visibility;
-  level: Level;
-  grade: number;
+  grade: Grade;
   subject: string;
-  textbook_series: TextbookSeries;
   chapter: string;
   lesson: string;
   external_url: string;
@@ -91,7 +90,7 @@ export interface ResourceInput {
 export interface ResourceUploadFiles {
   /** Ảnh bìa (nếu không có sẽ lấy ảnh đầu tiên của gallery) */
   thumbnail?: File | null;
-  /** File chính: pptx, pdf, docx, zip, mp4... */
+  /** File chính: pptx, pdf, docx, ảnh phiếu A4, zip, mp4... */
   mainFile?: File | null;
   /** Nhiều ảnh (tranh ảnh / ảnh chụp màn hình trò chơi) */
   gallery?: File[];

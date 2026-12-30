@@ -25,21 +25,24 @@ export function GuidePage() {
   return (
     <div className="mx-auto max-w-4xl flex flex-col gap-6">
       <div>
-        <Badge variant="soft" className="mb-2">
-          <Sparkles className="size-3.5" /> Hướng dẫn sử dụng
-        </Badge>
+        <div className="flex flex-wrap items-center gap-2 mb-2">
+          <Badge variant="soft">
+            <Sparkles className="size-3.5" /> Hướng dẫn sử dụng
+          </Badge>
+          <Badge variant="outline">{siteConfig.scopeBadge}</Badge>
+        </div>
         <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-foreground">
           Khai thác hiệu quả {siteConfig.name}
         </h1>
         <p className="mt-1.5 text-sm text-muted-foreground leading-relaxed">
-          Hệ thống hỗ trợ 2 chế độ làm việc song song: <strong>Kho công khai</strong> cho mọi giáo viên/học sinh truy cập không cần đăng nhập, và{" "}
-          <strong>Không gian cá nhân</strong> để lưu trữ bản nháp riêng tư và gom bộ sưu tập bài dạy.
+          Cổng học liệu chuyên biệt cho <strong>Cấp Tiểu học (Lớp 1–5) – Bộ sách Kết nối tri thức với cuộc sống</strong>, hỗ trợ song song{" "}
+          <strong>Kho công khai</strong> cho mọi giáo viên/phụ huynh và <strong>Không gian cá nhân</strong> để lưu bản nháp riêng tư cùng Bộ sưu tập bài dạy.
         </p>
       </div>
 
-      {/* 5 định dạng học liệu */}
+      {/* 6 định dạng học liệu */}
       <Card className="p-6">
-        <h2 className="font-display text-lg font-bold mb-4">1. Năm nhóm định dạng học liệu hỗ trợ</h2>
+        <h2 className="font-display text-lg font-bold mb-4">1. Sáu nhóm học liệu Tiểu học hỗ trợ</h2>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           {RESOURCE_TYPES.map((t) => {
             const Icon = t.icon;

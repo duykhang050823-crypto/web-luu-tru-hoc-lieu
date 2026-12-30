@@ -73,10 +73,8 @@ export function MyWorkspacePage({ onOpenAuth, onOpenUpload, onBookmark }: MyWork
             pedagogical_notes: resource.pedagogical_notes,
             resource_type: resource.resource_type,
             visibility: nextVis,
-            level: resource.level,
             grade: resource.grade,
             subject: resource.subject,
-            textbook_series: resource.textbook_series,
             chapter: resource.chapter,
             lesson: resource.lesson,
             external_url: resource.external_url,
@@ -171,7 +169,7 @@ export function MyWorkspacePage({ onOpenAuth, onOpenUpload, onBookmark }: MyWork
         </div>
         <h1 className="font-display text-2xl font-bold">Không gian cá nhân của bạn</h1>
         <p className="text-sm text-muted-foreground">
-          Đăng nhập bằng Gmail để tải lên, lưu trữ giáo án, trò chơi PowerPoint, Web App ở chế độ{" "}
+          Đăng nhập bằng Gmail để tải lên, lưu trữ KHBD, Phiếu học tập, Trò chơi, Web App Tiểu học (KNTT) ở chế độ{" "}
           <strong>Công khai</strong> hoặc <strong>Riêng tư</strong> chỉ mình bạn xem.
         </p>
         <Button size="lg" onClick={onOpenAuth} className="rounded-full px-6">
@@ -288,8 +286,8 @@ export function MyWorkspacePage({ onOpenAuth, onOpenUpload, onBookmark }: MyWork
         onToggleLike={handleToggleLike}
         onBookmark={onBookmark}
         ownerActions={ownerActions}
-        emptyTitle="Chưa có học liệu nào trong mục này"
-        emptyDescription="Tải lên giáo án, trò chơi PowerPoint, tranh ảnh hoặc Web App đầu tiên của bạn — chọn Công khai để chia sẻ hoặc Riêng tư để lưu trữ cá nhân."
+        emptyTitle="Chưa có học liệu Tiểu học nào trong mục này"
+        emptyDescription="Tải lên Web App, Trò chơi, Tranh ảnh, KHBD hoặc Phiếu học tập đầu tiên của bạn — chọn Công khai để chia sẻ hoặc Riêng tư để lưu trữ cá nhân."
         onResetFilters={() => {
           setVisTab("all");
           setFilters(DEFAULT_FILTERS);

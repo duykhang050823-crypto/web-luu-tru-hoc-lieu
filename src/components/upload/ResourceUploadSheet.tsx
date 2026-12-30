@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import {
+  BookOpenCheck,
   FileUp,
   Globe,
   ImagePlus,
@@ -12,13 +13,18 @@ import {
   X,
 } from "lucide-react";
 import { toast } from "sonner";
-import { gradesForLevel, LEVELS, subjectsFor, TEXTBOOK_SERIES } from "@/lib/curriculum";
+import {
+  FIXED_LEVEL,
+  FIXED_TEXTBOOK_SERIES,
+  PRIMARY_GRADES,
+  subjectsForGrade,
+} from "@/lib/curriculum";
 import { isSafeHttpUrl, validateImage, validateMaterial } from "@/lib/files";
 import { formatBytes } from "@/lib/format";
 import { ACCEPT_MAIN_FILE, RESOURCE_TYPES } from "@/lib/resource-types";
 import { cn } from "@/lib/utils";
 import { repo } from "@/repositories";
-import type { Level, Resource, ResourceInput, ResourceType, TextbookSeries, Visibility } from "@/types";
+import type { Grade, Resource, ResourceInput, ResourceType, Visibility } from "@/types";
 import { Button } from "@/components/ui/button";
 import { Input, Label, Textarea } from "@/components/ui/input";
 import {
@@ -44,10 +50,8 @@ const emptyInput = (): ResourceInput => ({
   pedagogical_notes: "",
   resource_type: "web_app",
   visibility: "public",
-  level: "tieu-hoc",
   grade: 3,
   subject: "toan",
-  textbook_series: "kntt",
   chapter: "",
   lesson: "",
   external_url: "",
@@ -88,10 +92,8 @@ export function ResourceUploadSheet({ open, editing, onOpenChange, onSaved }: Re
         pedagogical_notes: editing.pedagogical_notes,
         resource_type: editing.resource_type,
         visibility: editing.visibility,
-        level: editing.level,
         grade: editing.grade,
         subject: editing.subject,
-        textbook_series: editing.textbook_series,
         chapter: editing.chapter,
         lesson: editing.lesson,
         external_url: editing.external_url,
@@ -101,7 +103,11 @@ export function ResourceUploadSheet({ open, editing, onOpenChange, onSaved }: Re
       });
       setTagsText(editing.tags.join(", "));
       setKeepGalleryUrls(editing.gallery_urls);
-      setThumbPreview(editing.thumbnail_url.startsWith("/") || editing.thumbnail_url.startsWith("http") ? editing.thumbnail_url : "");
+      setThumbPreview(
+        editing.thumbnail_url.startsWith("/") || editing.thumbnail_url.startsWith("http")
+          ? editing.thumbnail_url
+          : "",
+      );
     } else {
       setForm(emptyInput());
       setTagsText("");
@@ -110,7 +116,6 @@ export function ResourceUploadSheet({ open, editing, onOpenChange, onSaved }: Re
     }
   }, [open, editing]);
 
-  // Dọn URL preview tạm tránh rò rỉ bộ nhớ
   useEffect(() => {
     return () => {
       if (thumbPreview.startsWith("blob:")) URL.revokeObjectURL(thumbPreview);
@@ -120,19 +125,10 @@ export function ResourceUploadSheet({ open, editing, onOpenChange, onSaved }: Re
     };
   }, [thumbPreview, galleryPreviews]);
 
-  const grades = gradesForLevel(form.level);
-  const subjects = subjectsFor(form.level, form.grade);
+  const subjects = subjectsForGrade(form.grade);
 
-  const handleLevelChange = (level: Level) => {
-    const nextGrades = gradesForLevel(level);
-    const grade = nextGrades.includes(form.grade) ? form.grade : nextGrades[0];
-    const nextSubjects = subjectsFor(level, grade);
-    const subject = nextSubjects.some((s) => s.value === form.subject) ? form.subject : nextSubjects[0].value;
-    setForm((f) => ({ ...f, level, grade, subject }));
-  };
-
-  const handleGradeChange = (grade: number) => {
-    const nextSubjects = subjectsFor(form.level, grade);
+  const handleGradeChange = (grade: Grade) => {
+    const nextSubjects = subjectsForGrade(grade);
     const subject = nextSubjects.some((s) => s.value === form.subject) ? form.subject : nextSubjects[0].value;
     setForm((f) => ({ ...f, grade, subject }));
   };
@@ -252,13 +248,33 @@ export function ResourceUploadSheet({ open, editing, onOpenChange, onSaved }: Re
     }
   };
 
+  const uploadHint =
+    form.resource_type === "image"
+      ? "PNG, JPG, WebP, SVG (tối đa 10 MB/ảnh · tự động tạo thumbnail nhẹ)"
+      : form.resource_type === "game"
+        ? "Nhận .pptx, .ppsx, .zip, .html (tối đa 50 MB)"
+        : form.resource_type === "khbd"
+          ? "Nhận .pdf, .docx, .xlsx chuẩn Công văn 2345 (tối đa 50 MB)"
+          : form.resource_type === "worksheet"
+            ? "Nhận .pdf, .docx hoặc ảnh phiếu A4 PNG/JPG/WebP (tối đa 50 MB)"
+            : "Nhận MP4, MP3, WAV, ZIP, PDF (tối đa 50 MB)";
+
+  const externalLinkLabel =
+    form.resource_type === "game"
+      ? "Hoặc gắn link trò chơi web / Canva / Google Drive (tùy chọn)"
+      : form.resource_type === "worksheet"
+        ? "Hoặc gắn link phiếu học tập / công cụ sinh phiếu (tùy chọn)"
+        : form.resource_type === "khbd"
+          ? "Hoặc gắn link Google Drive / Docs chia sẻ KHBD (tùy chọn)"
+          : "Hoặc gắn link YouTube / Google Drive / OneDrive (tùy chọn)";
+
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent className="p-0 flex flex-col" data-testid="upload-sheet">
         <SheetHeader>
-          <SheetTitle>{editing ? "Chỉnh sửa học liệu" : "Đăng học liệu mới"}</SheetTitle>
+          <SheetTitle>{editing ? "Chỉnh sửa học liệu" : "Đăng học liệu Tiểu học mới"}</SheetTitle>
           <SheetDescription>
-            Hỗ trợ Web App, Trò chơi PowerPoint, Tranh ảnh HD, KHBD/Phiếu bài tập và tài liệu đa định dạng.
+            Hỗ trợ 6 định dạng: Web App, Trò chơi, Tranh ảnh, KHBD, Phiếu học tập và Tài liệu khác.
           </SheetDescription>
         </SheetHeader>
 
@@ -270,15 +286,28 @@ export function ResourceUploadSheet({ open, editing, onOpenChange, onSaved }: Re
               </div>
             )}
 
-            {/* 1. Loại học liệu & Quyền hiển thị */}
+            {/* Nhãn phạm vi cố định (chỉ đọc) */}
+            <div className="flex flex-wrap items-center gap-2 rounded-xl border border-primary/20 bg-primary-soft/45 px-3.5 py-2.5 text-xs text-primary-soft-foreground">
+              <BookOpenCheck className="size-4 shrink-0 text-primary" />
+              <span>
+                Phạm vi áp dụng cố định: <strong>{FIXED_LEVEL} (Lớp 1–5)</strong> • Bộ sách{" "}
+                <strong>{FIXED_TEXTBOOK_SERIES}</strong>
+              </span>
+            </div>
+
+            {/* 1. Loại học liệu (6 loại) & Quyền hiển thị */}
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="flex flex-col gap-1.5">
-                <Label>Nhóm định dạng *</Label>
+                <Label>Loại học liệu *</Label>
                 <Select
                   value={form.resource_type}
                   onValueChange={(v) => setForm((f) => ({ ...f, resource_type: v as ResourceType }))}
                 >
-                  <SelectTrigger className="h-10 w-full" data-testid="upload-type-select">
+                  <SelectTrigger
+                    aria-label="Chọn loại học liệu"
+                    className="h-10 w-full"
+                    data-testid="upload-type-select"
+                  >
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -333,7 +362,7 @@ export function ResourceUploadSheet({ open, editing, onOpenChange, onSaved }: Re
               <Input
                 id="up-title"
                 required
-                placeholder="VD: Trò chơi Hái táo – Ôn bảng nhân 6"
+                placeholder="VD: Phiếu học tập Toán 3 – Bảng nhân 6 (Khổ A4)"
                 value={form.title}
                 onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))}
               />
@@ -350,12 +379,12 @@ export function ResourceUploadSheet({ open, editing, onOpenChange, onSaved }: Re
               />
             </div>
 
-            {/* 3. Khu vực tệp / liên kết theo loại học liệu */}
+            {/* 3. Tệp / liên kết theo loại học liệu */}
             <div className="rounded-2xl border border-border bg-muted/35 p-4 flex flex-col gap-3.5">
               {form.resource_type === "web_app" && (
                 <div className="flex flex-col gap-1.5">
                   <Label htmlFor="up-url" className="inline-flex items-center gap-1.5">
-                    <Link2 className="size-4 text-primary" /> Đường dẫn Web App (Vercel, Scratch, HTML5, GeoGebra…)
+                    <Link2 className="size-4 text-primary" /> Đường dẫn Web App (Vercel, HTML5, GeoGebra…)
                   </Label>
                   <Input
                     id="up-url"
@@ -366,7 +395,6 @@ export function ResourceUploadSheet({ open, editing, onOpenChange, onSaved }: Re
                 </div>
               )}
 
-              {/* Vùng kéo thả tệp chính hoặc nhiều ảnh */}
               {form.resource_type !== "web_app" && (
                 <div
                   onDragOver={(e) => {
@@ -388,18 +416,10 @@ export function ResourceUploadSheet({ open, editing, onOpenChange, onSaved }: Re
                   <UploadCloud className="size-8 text-primary" />
                   <div className="text-sm font-semibold text-foreground">
                     {form.resource_type === "image"
-                      ? "Kéo thả nhiều ảnh vào đây hoặc bấm để chọn"
+                      ? "Kéo thả nhiều tranh ảnh vào đây hoặc bấm để chọn"
                       : "Kéo thả tệp học liệu vào đây hoặc bấm để chọn"}
                   </div>
-                  <div className="text-xs text-muted-foreground">
-                    {form.resource_type === "image"
-                      ? "PNG, JPG, WebP, SVG (tối đa 10 MB/ảnh · tự động tạo thumbnail nhẹ)"
-                      : form.resource_type === "pptx_game"
-                        ? "Nhận .pptx, .ppsx (tối đa 50 MB)"
-                        : form.resource_type === "khbd"
-                          ? "Nhận .pdf, .docx, .xlsx (tối đa 50 MB)"
-                          : "Nhận MP4, MP3, WAV, ZIP, PDF (tối đa 50 MB)"}
-                  </div>
+                  <div className="text-xs text-muted-foreground">{uploadHint}</div>
 
                   <input
                     ref={mainInputRef}
@@ -437,22 +457,20 @@ export function ResourceUploadSheet({ open, editing, onOpenChange, onSaved }: Re
                 </div>
               )}
 
-              {/* Link dự phòng cho PPTX / KHBD / Video YouTube */}
               {form.resource_type !== "web_app" && form.resource_type !== "image" && (
                 <div className="flex flex-col gap-1.5">
                   <Label htmlFor="up-ext" className="text-xs text-muted-foreground">
-                    Hoặc gắn link Google Drive / OneDrive / YouTube (tùy chọn)
+                    {externalLinkLabel}
                   </Label>
                   <Input
                     id="up-ext"
-                    placeholder="https://drive.google.com/... hoặc https://youtu.be/..."
+                    placeholder="https://drive.google.com/... hoặc https://www.canva.com/..."
                     value={form.external_url}
                     onChange={(e) => setForm((f) => ({ ...f, external_url: e.target.value }))}
                   />
                 </div>
               )}
 
-              {/* Xem trước nhiều ảnh đã chọn */}
               {galleryPreviews.length > 0 && (
                 <div className="grid grid-cols-3 gap-2">
                   {galleryPreviews.map((url, idx) => (
@@ -474,7 +492,6 @@ export function ResourceUploadSheet({ open, editing, onOpenChange, onSaved }: Re
                 </div>
               )}
 
-              {/* Ảnh bìa riêng (cho Web App, PPTX, KHBD, Khác) */}
               {form.resource_type !== "image" && (
                 <div className="flex items-center justify-between gap-3 pt-1">
                   <div className="flex items-center gap-3 min-w-0">
@@ -504,35 +521,17 @@ export function ResourceUploadSheet({ open, editing, onOpenChange, onSaved }: Re
               )}
             </div>
 
-            {/* 4. Phân loại chuẩn chương trình GDPT 2018 */}
+            {/* 4. Phân loại Tiểu học KNTTVCS (chỉ còn Lớp 1–5 -> Môn học -> Chương/Chủ đề -> Bài) */}
             <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
               <div className="flex flex-col gap-1.5">
-                <Label>Cấp học</Label>
-                <Select value={form.level} onValueChange={(v) => handleLevelChange(v as Level)}>
-                  <SelectTrigger className="h-10 w-full">
+                <Label>Lớp (Tiểu học) *</Label>
+                <Select value={String(form.grade)} onValueChange={(v) => handleGradeChange(Number(v) as Grade)}>
+                  <SelectTrigger aria-label="Chọn lớp Tiểu học" className="h-10 w-full" data-testid="upload-grade-select">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
                     <SelectGroup>
-                      {LEVELS.map((l) => (
-                        <SelectItem key={l.value} value={l.value}>
-                          {l.label}
-                        </SelectItem>
-                      ))}
-                    </SelectGroup>
-                  </SelectContent>
-                </Select>
-              </div>
-
-              <div className="flex flex-col gap-1.5">
-                <Label>Lớp</Label>
-                <Select value={String(form.grade)} onValueChange={(v) => handleGradeChange(Number(v))}>
-                  <SelectTrigger className="h-10 w-full">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectGroup>
-                      {grades.map((g) => (
+                      {PRIMARY_GRADES.map((g) => (
                         <SelectItem key={g} value={String(g)}>
                           Lớp {g}
                         </SelectItem>
@@ -543,9 +542,9 @@ export function ResourceUploadSheet({ open, editing, onOpenChange, onSaved }: Re
               </div>
 
               <div className="flex flex-col gap-1.5">
-                <Label>Môn học</Label>
+                <Label>Môn học *</Label>
                 <Select value={form.subject} onValueChange={(v) => setForm((f) => ({ ...f, subject: v }))}>
-                  <SelectTrigger className="h-10 w-full">
+                  <SelectTrigger aria-label="Chọn môn học Tiểu học" className="h-10 w-full" data-testid="upload-subject-select">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -553,27 +552,6 @@ export function ResourceUploadSheet({ open, editing, onOpenChange, onSaved }: Re
                       {subjects.map((s) => (
                         <SelectItem key={s.value} value={s.value}>
                           {s.label}
-                        </SelectItem>
-                      ))}
-                    </SelectGroup>
-                  </SelectContent>
-                </Select>
-              </div>
-
-              <div className="flex flex-col gap-1.5">
-                <Label>Bộ sách</Label>
-                <Select
-                  value={form.textbook_series}
-                  onValueChange={(v) => setForm((f) => ({ ...f, textbook_series: v as TextbookSeries }))}
-                >
-                  <SelectTrigger className="h-10 w-full">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectGroup>
-                      {TEXTBOOK_SERIES.map((tb) => (
-                        <SelectItem key={tb.value} value={tb.value}>
-                          {tb.short} – {tb.label}
                         </SelectItem>
                       ))}
                     </SelectGroup>
@@ -595,7 +573,7 @@ export function ResourceUploadSheet({ open, editing, onOpenChange, onSaved }: Re
                 <Label htmlFor="up-lesson">Tên bài</Label>
                 <Input
                   id="up-lesson"
-                  placeholder="VD: Bài 8: Bảng nhân 6"
+                  placeholder="VD: Bài 8: Bảng nhân 6, bảng chia 6"
                   value={form.lesson}
                   onChange={(e) => setForm((f) => ({ ...f, lesson: e.target.value }))}
                 />
@@ -617,7 +595,7 @@ export function ResourceUploadSheet({ open, editing, onOpenChange, onSaved }: Re
                 <Label htmlFor="up-tags">Thẻ từ khóa (ngăn cách bằng dấu phẩy)</Label>
                 <Input
                   id="up-tags"
-                  placeholder="toán 3, khởi động, bảng nhân"
+                  placeholder="toán 3, kntt, bảng nhân 6"
                   value={tagsText}
                   onChange={(e) => setTagsText(e.target.value)}
                 />
@@ -627,23 +605,24 @@ export function ResourceUploadSheet({ open, editing, onOpenChange, onSaved }: Re
             {/* 5. Ghi chú sư phạm */}
             <div className="flex flex-col gap-1.5">
               <Label htmlFor="up-notes">
-                {form.resource_type === "pptx_game"
-                  ? "Luật chơi & Hướng dẫn trên lớp"
+                {form.resource_type === "game"
+                  ? "Luật chơi & Hướng dẫn tổ chức trên lớp"
                   : form.resource_type === "khbd"
-                    ? "Mục tiêu bài học & Lưu ý sư phạm"
-                    : "Gợi ý khai thác trên lớp"}
+                    ? "Mục tiêu & Tiến trình tiết dạy (CV 2345)"
+                    : form.resource_type === "worksheet"
+                      ? "Gợi ý sử dụng & Hướng dẫn in phiếu A4"
+                      : "Gợi ý khai thác trên lớp"}
               </Label>
               <Textarea
                 id="up-notes"
                 rows={3}
-                placeholder="Gợi ý cách tổ chức hoạt động, câu hỏi dẫn dắt cho học sinh…"
+                placeholder="Gợi ý cách tổ chức hoạt động, câu hỏi dẫn dắt cho học sinh Tiểu học…"
                 value={form.pedagogical_notes}
                 onChange={(e) => setForm((f) => ({ ...f, pedagogical_notes: e.target.value }))}
               />
             </div>
           </div>
 
-          {/* Thanh chân Drawer */}
           <div className="flex items-center justify-end gap-2.5 border-t border-border bg-card px-6 py-4">
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
               Hủy

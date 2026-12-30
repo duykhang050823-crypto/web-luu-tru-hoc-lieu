@@ -1,8 +1,9 @@
 import {
   AppWindow,
-  Presentation,
+  BookOpenText,
+  ClipboardList,
+  Gamepad2,
   Images,
-  FileText,
   Package,
   type LucideIcon,
 } from "lucide-react";
@@ -11,83 +12,108 @@ import type { ResourceType } from "@/types";
 export interface ResourceTypeDef {
   value: ResourceType;
   label: string;
-  /** Nhãn ngắn trên badge của ảnh bìa */
+  /** Nhãn ngắn hiển thị trên badge góc ảnh bìa */
   badge: string;
   description: string;
   icon: LucideIcon;
   /** Nút hành động chính ở chân thẻ */
   action: string;
-  /** Lớp màu badge (dùng được cả 2 chế độ sáng/tối vì nằm trên ảnh) */
+  /** Màu badge nổi bật trên ảnh bìa */
   badgeClass: string;
+  /** Màu badge pastel dịu khi hiển thị trên nền thẻ sáng/tối */
+  softClass: string;
 }
 
 export const RESOURCE_TYPES: ResourceTypeDef[] = [
   {
     value: "web_app",
-    label: "Web App / Mô phỏng",
+    label: "Web App",
     badge: "Web App",
-    description: "Ứng dụng web, mô phỏng tương tác, HTML5, Scratch, GeoGebra…",
+    description: "Ứng dụng web, mô phỏng tương tác (Vercel, HTML5, GeoGebra…) chạy trực tiếp.",
     icon: AppWindow,
     action: "Chạy ngay",
     badgeClass: "bg-teal-700 text-white",
+    softClass: "bg-teal-50 text-teal-800 border-teal-200 dark:bg-teal-950/60 dark:text-teal-200 dark:border-teal-800",
   },
   {
-    value: "pptx_game",
-    label: "Trò chơi PowerPoint",
-    badge: "PPTX",
-    description: "Trò chơi khởi động, ôn tập bằng PowerPoint (.pptx, .ppsx)",
-    icon: Presentation,
-    action: "Tải PPTX",
+    value: "game",
+    label: "Trò chơi",
+    badge: "Trò chơi",
+    description: "Trò chơi lớp học (.pptx, .ppsx, Google Drive, Canva hoặc link game tương tác).",
+    icon: Gamepad2,
+    action: "Chơi / Tải",
     badgeClass: "bg-orange-600 text-white",
+    softClass: "bg-orange-50 text-orange-800 border-orange-200 dark:bg-orange-950/60 dark:text-orange-200 dark:border-orange-800",
   },
   {
     value: "image",
-    label: "Tranh ảnh / Infographic",
-    badge: "Ảnh HD",
-    description: "Tranh minh họa, ảnh tư liệu, sơ đồ, infographic",
+    label: "Tranh ảnh",
+    badge: "Tranh ảnh",
+    description: "Tranh minh họa, sơ đồ tư duy, infographic, bộ thẻ hình phóng to trình chiếu.",
     icon: Images,
     action: "Xem ảnh",
     badgeClass: "bg-violet-700 text-white",
+    softClass: "bg-violet-50 text-violet-800 border-violet-200 dark:bg-violet-950/60 dark:text-violet-200 dark:border-violet-800",
   },
   {
     value: "khbd",
-    label: "KHBD & Phiếu bài tập",
+    label: "KHBD",
     badge: "KHBD",
-    description: "Kế hoạch bài dạy, giáo án, phiếu bài tập (.docx, .pdf, .xlsx)",
-    icon: FileText,
+    description: "Kế hoạch bài dạy chuẩn Công văn 2345 (.docx, .pdf hoặc link chia sẻ).",
+    icon: BookOpenText,
     action: "Xem & Tải",
     badgeClass: "bg-blue-700 text-white",
+    softClass: "bg-blue-50 text-blue-800 border-blue-200 dark:bg-blue-950/60 dark:text-blue-200 dark:border-blue-800",
+  },
+  {
+    value: "worksheet",
+    label: "Phiếu học tập",
+    badge: "Phiếu học tập",
+    description: "Phiếu bài tập, phiếu cuối tuần khổ A4 (.pdf, .docx, ảnh in A4 hoặc link tạo phiếu).",
+    icon: ClipboardList,
+    action: "Tải phiếu",
+    badgeClass: "bg-rose-600 text-white",
+    softClass: "bg-rose-50 text-rose-800 border-rose-200 dark:bg-rose-950/60 dark:text-rose-200 dark:border-rose-800",
   },
   {
     value: "other",
-    label: "Khác (Video, âm thanh, ZIP)",
+    label: "Khác",
     badge: "Khác",
-    description: "Video bài giảng, âm thanh, gói đồ dùng dạy học",
+    description: "Video bài giảng, âm thanh, tài liệu tham khảo, gói đồ dùng dạy học (.zip).",
     icon: Package,
     action: "Xem & Tải",
     badgeClass: "bg-slate-700 text-white",
+    softClass: "bg-slate-100 text-slate-800 border-slate-200 dark:bg-slate-800/70 dark:text-slate-200 dark:border-slate-700",
   },
 ];
 
-/** Nhãn ngắn dùng trong dropdown bộ lọc */
 export const TYPE_FILTER_LABELS: Record<ResourceType, string> = {
   web_app: "Web App",
-  pptx_game: "Trò chơi PPTX",
+  game: "Trò chơi",
   image: "Tranh ảnh",
-  khbd: "KHBD & Phiếu",
+  khbd: "KHBD",
+  worksheet: "Phiếu học tập",
   other: "Khác",
 };
 
-export function typeDef(value: ResourceType): ResourceTypeDef {
-  return RESOURCE_TYPES.find((t) => t.value === value) ?? RESOURCE_TYPES[4];
+/** Chuẩn hoá giá trị loại cũ (pptx_game -> game) nếu gặp trong bản sao lưu */
+export function normalizeResourceType(raw: string): ResourceType {
+  if (raw === "pptx_game") return "game";
+  if (RESOURCE_TYPES.some((t) => t.value === raw)) return raw as ResourceType;
+  return "other";
 }
 
-/** Định dạng file chấp nhận cho từng loại (thuộc tính accept của input) */
+export function typeDef(value: ResourceType): ResourceTypeDef {
+  return RESOURCE_TYPES.find((t) => t.value === value) ?? RESOURCE_TYPES[5];
+}
+
+/** Định dạng tệp chấp nhận theo từng loại học liệu */
 export const ACCEPT_MAIN_FILE: Record<ResourceType, string> = {
   web_app: ".zip,.html",
-  pptx_game: ".pptx,.ppsx,.ppt,.pps",
+  game: ".pptx,.ppsx,.ppt,.pps,.zip,.html",
   image: "",
-  khbd: ".pdf,.docx,.doc,.xlsx,.xls,.pptx",
+  khbd: ".pdf,.docx,.doc,.xlsx,.xls",
+  worksheet: ".pdf,.docx,.doc,.xlsx,.xls,.png,.jpg,.jpeg,.webp",
   other: ".mp4,.webm,.mp3,.wav,.m4a,.zip,.rar,.7z,.pdf",
 };
 

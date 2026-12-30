@@ -6,7 +6,9 @@ import {
   normalizeGmail,
   translateAuthError,
 } from "@/lib/auth";
+import { clampGrade, FIXED_LEVEL, FIXED_TEXTBOOK_SERIES } from "@/lib/curriculum";
 import { createThumbnail, effectiveMime, safeStorageName, validateImage, validateMaterial } from "@/lib/files";
+import { normalizeResourceType } from "@/lib/resource-types";
 import { slugify } from "@/lib/vietnamese";
 import { uid } from "@/lib/utils";
 import { buildSearchText } from "@/repositories/searchText";
@@ -15,9 +17,10 @@ import type { Collection, Profile, Resource, ResourceInput, ResourceUploadFiles 
 
 const DEFAULT_THUMB_BY_TYPE: Record<Resource["resource_type"], string> = {
   web_app: "/seed/covers/bang-cuu-chuong-vui-nhon.svg",
-  pptx_game: "/seed/covers/rung-chuong-vang-tieng-viet-3.svg",
+  game: "/seed/covers/rung-chuong-vang-tieng-viet-3.svg",
   image: "/seed/covers/cac-bo-phan-cua-cay.svg",
   khbd: "/seed/covers/khbd-toan-3-bang-nhan-6.svg",
+  worksheet: "/seed/covers/phieu-bai-tap-tu-chi-su-vat-tieng-viet-2.svg",
   other: "/seed/covers/the-chu-cai-va-van-tieng-viet-1.svg",
 };
 
@@ -30,6 +33,10 @@ function mapResource(row: ResourceRow): Resource {
   const { profiles: _p, ...rest } = row;
   return {
     ...rest,
+    resource_type: normalizeResourceType(String(rest.resource_type)),
+    level: FIXED_LEVEL,
+    grade: clampGrade(Number(rest.grade) || 3),
+    textbook_series: FIXED_TEXTBOOK_SERIES,
     author_name: prof?.full_name || "Giáo viên",
     gallery_urls: Array.isArray(rest.gallery_urls) ? rest.gallery_urls : [],
     tags: Array.isArray(rest.tags) ? rest.tags : [],
@@ -325,10 +332,10 @@ export class SupabaseRepository implements Repository {
       pedagogical_notes: input.pedagogical_notes.trim(),
       resource_type: input.resource_type,
       visibility: input.visibility,
-      level: input.level,
-      grade: input.grade,
+      level: FIXED_LEVEL,
+      grade: clampGrade(input.grade),
       subject: input.subject,
-      textbook_series: input.textbook_series,
+      textbook_series: FIXED_TEXTBOOK_SERIES,
       chapter: input.chapter.trim(),
       lesson: input.lesson.trim(),
       thumbnail_url,
@@ -391,10 +398,10 @@ export class SupabaseRepository implements Repository {
         pedagogical_notes: input.pedagogical_notes.trim(),
         resource_type: input.resource_type,
         visibility: input.visibility,
-        level: input.level,
-        grade: input.grade,
+        level: FIXED_LEVEL,
+        grade: clampGrade(input.grade),
         subject: input.subject,
-        textbook_series: input.textbook_series,
+        textbook_series: FIXED_TEXTBOOK_SERIES,
         chapter: input.chapter.trim(),
         lesson: input.lesson.trim(),
         thumbnail_url,

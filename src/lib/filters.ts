@@ -1,6 +1,6 @@
-import type { Level, Resource, ResourceType, TextbookSeries } from "@/types";
+import type { Grade, Resource, ResourceType } from "@/types";
 import { matchesQuery } from "@/lib/vietnamese";
-import { gradesForLevel, LEVELS, subjectsFor, TEXTBOOK_SERIES } from "@/lib/curriculum";
+import { isValidGrade, subjectsForGrade } from "@/lib/curriculum";
 import { RESOURCE_TYPES } from "@/lib/resource-types";
 import { siteConfig } from "@/config/site";
 
@@ -14,12 +14,10 @@ export interface FilterState {
   quick?: QuickKey;
   sort: SortKey;
   view: ViewMode;
-  level?: Level;
-  grade?: number;
+  grade?: Grade;
   subject?: string;
   chapter?: string;
   lesson?: string;
-  book?: TextbookSeries;
 }
 
 export const DEFAULT_FILTERS: FilterState = { q: "", sort: "newest", view: "grid" };
@@ -37,77 +35,69 @@ export const QUICK_OPTIONS: { value: QuickKey; label: string; hint: string }[] =
 ];
 
 const isType = (v: string | null): v is ResourceType => !!v && RESOURCE_TYPES.some((t) => t.value === v);
-const isLevel = (v: string | null): v is Level => !!v && LEVELS.some((l) => l.value === v);
-const isBook = (v: string | null): v is TextbookSeries => !!v && TEXTBOOK_SERIES.some((t) => t.value === v);
+
+/** Các tham số bộ lọc hiện hành + tham số cũ cần dọn sạch khỏi URL */
+export const FILTER_KEYS = ["type", "q", "quick", "sort", "view", "grade", "subject", "chapter", "lesson", "level", "book", "series"];
 
 export function parseFilters(sp: URLSearchParams): FilterState {
   const f: FilterState = { ...DEFAULT_FILTERS };
-  const type = sp.get("type");
-  if (isType(type)) f.type = type;
+  const rawType = sp.get("type");
+  if (isType(rawType)) f.type = rawType;
   f.q = sp.get("q") ?? "";
   const quick = sp.get("quick");
   if (quick === "featured" || quick === "free" || quick === "new") f.quick = quick;
   const sort = sp.get("sort");
   if (sort === "views" || sort === "likes" || sort === "newest") f.sort = sort;
   if (sp.get("view") === "list") f.view = "list";
-  const level = sp.get("level");
-  if (isLevel(level)) f.level = level;
-  const grade = Number(sp.get("grade"));
-  if (Number.isInteger(grade) && grade >= 1 && grade <= 12) {
-    // Lớp phải thuộc cấp đang chọn
-    if (!f.level || gradesForLevel(f.level).includes(grade)) f.grade = grade;
-  }
+
+  const gradeNum = Number(sp.get("grade"));
+  if (isValidGrade(gradeNum)) f.grade = gradeNum;
+
   const subject = sp.get("subject");
-  if (subject && subjectsFor(f.level, f.grade).some((s) => s.value === subject)) f.subject = subject;
+  if (subject && subjectsForGrade(f.grade).some((s) => s.value === subject)) f.subject = subject;
+
   const chapter = sp.get("chapter");
   if (chapter) f.chapter = chapter;
   const lesson = sp.get("lesson");
   if (lesson && f.chapter) f.lesson = lesson;
-  const book = sp.get("book");
-  if (isBook(book)) f.book = book;
   return f;
 }
 
 export function filtersToParams(f: FilterState, base?: URLSearchParams): URLSearchParams {
   const sp = new URLSearchParams();
-  // giữ lại các tham số không thuộc bộ lọc (ví dụ ?xem=slug)
-  if (base) base.forEach((v, k) => {
-    if (!FILTER_KEYS.includes(k)) sp.set(k, v);
-  });
+  // Giữ lại các tham số không thuộc bộ lọc (ví dụ ?xem=slug), tự loại bỏ level/book/series cũ
+  if (base) {
+    base.forEach((v, k) => {
+      if (!FILTER_KEYS.includes(k)) sp.set(k, v);
+    });
+  }
   if (f.type) sp.set("type", f.type);
   if (f.q.trim()) sp.set("q", f.q.trim());
   if (f.quick) sp.set("quick", f.quick);
   if (f.sort !== "newest") sp.set("sort", f.sort);
   if (f.view !== "grid") sp.set("view", f.view);
-  if (f.level) sp.set("level", f.level);
   if (f.grade) sp.set("grade", String(f.grade));
   if (f.subject) sp.set("subject", f.subject);
   if (f.chapter) sp.set("chapter", f.chapter);
   if (f.lesson) sp.set("lesson", f.lesson);
-  if (f.book) sp.set("book", f.book);
   return sp;
 }
 
-export const FILTER_KEYS = ["type", "q", "quick", "sort", "view", "level", "grade", "subject", "chapter", "lesson", "book"];
-
 /** Có bộ lọc nào làm thu hẹp kết quả không (không tính sort/view) */
 export function hasActiveFilters(f: FilterState): boolean {
-  return Boolean(f.type || f.q.trim() || f.quick || f.level || f.grade || f.subject || f.chapter || f.lesson || f.book);
+  return Boolean(f.type || f.q.trim() || f.quick || f.grade || f.subject || f.chapter || f.lesson);
 }
 
 function isNew(r: Resource): boolean {
   return Date.now() - new Date(r.created_at).getTime() <= siteConfig.newWithinDays * 86400000;
 }
 
-/** Áp bộ lọc phân cấp, trừ các khóa được chỉ định (dùng để tính tuỳ chọn chương/bài) */
 function matchBase(r: Resource, f: FilterState, skip: Set<keyof FilterState> = new Set()): boolean {
   if (!skip.has("type") && f.type && r.resource_type !== f.type) return false;
-  if (!skip.has("level") && f.level && r.level !== f.level) return false;
   if (!skip.has("grade") && f.grade && r.grade !== f.grade) return false;
   if (!skip.has("subject") && f.subject && r.subject !== f.subject) return false;
   if (!skip.has("chapter") && f.chapter && r.chapter !== f.chapter) return false;
   if (!skip.has("lesson") && f.lesson && r.lesson !== f.lesson) return false;
-  if (!skip.has("book") && f.book && r.textbook_series !== f.book) return false;
   if (!skip.has("quick") && f.quick) {
     if (f.quick === "featured" && !r.is_featured) return false;
     if (f.quick === "free" && !r.is_free) return false;
@@ -132,7 +122,7 @@ export function applyFilters(list: Resource[], f: FilterState): Resource[] {
   );
 }
 
-/** Danh sách chương/bài khả dụng theo các bộ lọc phía trước (liên hoàn) */
+/** Danh sách chương/bài khả dụng theo Lớp & Môn đang chọn */
 export function facetOptions(list: Resource[], f: FilterState): { chapters: string[]; lessons: string[] } {
   const skipForChapter = new Set<keyof FilterState>(["chapter", "lesson", "q", "quick", "type"]);
   const chapters = new Set<string>();

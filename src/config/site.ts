@@ -1,14 +1,15 @@
 /**
  * Cấu hình nhanh thương hiệu cổng học liệu.
- * Chỉ cần sửa file này để đổi tên, khẩu hiệu, logo, liên hệ.
+ * Chuyên biệt: Cấp Tiểu học (Lớp 1–5) – Bộ sách Kết nối tri thức với cuộc sống.
  */
 export const siteConfig = {
-  name: "Kho Học Liệu Số",
-  shortName: "KHLS",
-  tagline: "Chia sẻ học liệu số theo chương trình GDPT 2018",
+  name: "Kho Học Liệu Số Tiểu Học",
+  shortName: "KHLS Tiểu Học",
+  tagline: "Học liệu số Tiểu học • Kết nối tri thức với cuộc sống",
+  scopeBadge: "KNTT • Lớp 1–5",
   description:
-    "Web App mô phỏng, trò chơi PowerPoint, tranh ảnh minh họa và kế hoạch bài dạy — duyệt miễn phí, dùng ngay trên lớp.",
-  /** Đường dẫn logo (SVG/PNG trong thư mục public). Để trống dùng logo chữ mặc định. */
+    "Web App mô phỏng, Trò chơi, Tranh ảnh, KHBD và Phiếu học tập cho học sinh & giáo viên Tiểu học (Lớp 1–5) theo bộ sách Kết nối tri thức với cuộc sống.",
+  /** Đường dẫn logo (SVG/PNG trong thư mục public). */
   logoSrc: "/favicon.svg",
   contactEmail: "lienhe@khohoclieu.vn",
   /** Giới hạn dung lượng (MB) khi tải lên */
