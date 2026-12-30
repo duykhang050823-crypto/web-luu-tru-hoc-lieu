@@ -2,10 +2,12 @@ import { useEffect, useRef, useState } from "react";
 import { BrowserRouter, Navigate, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MotionConfig } from "framer-motion";
+import { Monitor, Moon, Palette, Sun } from "lucide-react";
 import { Toaster, toast } from "sonner";
 import { siteConfig } from "@/config/site";
 import { AuthProvider, useAuth } from "@/contexts/AuthContext";
-import { ThemeProvider, useTheme } from "@/contexts/ThemeContext";
+import { ThemeProvider, useTheme, type ThemeMode } from "@/contexts/ThemeContext";
+import { cn } from "@/lib/utils";
 import type { Resource } from "@/types";
 import { Header } from "@/components/layout/Header";
 import { DemoBanner } from "@/components/layout/DemoBanner";
@@ -32,7 +34,7 @@ const queryClient = new QueryClient({
 
 function AppShell() {
   const { user } = useAuth();
-  const { resolved } = useTheme();
+  const { theme, resolved, setTheme } = useTheme();
   const location = useLocation();
   const navigate = useNavigate();
   const prevUserIdRef = useRef<string | null>(null);
@@ -138,7 +140,7 @@ function AppShell() {
               </div>
             </div>
 
-            <div className="flex flex-col items-start lg:items-end gap-2 shrink-0">
+            <div className="flex flex-col items-start lg:items-end gap-3 shrink-0">
               <Button asChild className="rounded-full px-5 font-bold">
                 <a
                   href={siteConfig.fanpageUrl}
@@ -151,9 +153,48 @@ function AppShell() {
                   Kết nối Fanpage Thầy Khang Tiểu Học
                 </a>
               </Button>
-              <span className="text-[11px] text-muted-foreground">
-                Bộ sách Kết nối tri thức với cuộc sống (Lớp 1–5) · {siteConfig.contactEmail}
-              </span>
+
+              <div
+                data-testid="footer-theme-switcher"
+                className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground"
+              >
+                <span className="inline-flex items-center gap-1.5 font-semibold text-foreground/85">
+                  <Palette className="size-3.5 text-primary" />
+                  Giao diện
+                </span>
+                <div
+                  role="group"
+                  aria-label="Chọn giao diện hiển thị"
+                  className="inline-flex items-center gap-0.5 rounded-full border border-border bg-muted/75 p-0.5"
+                >
+                  {(
+                    [
+                      { value: "light", label: "Sáng", icon: Sun },
+                      { value: "dark", label: "Tối", icon: Moon },
+                      { value: "system", label: "Hệ thống", icon: Monitor },
+                    ] as { value: ThemeMode; label: string; icon: typeof Sun }[]
+                  ).map((opt) => {
+                    const active = theme === opt.value;
+                    return (
+                      <button
+                        key={opt.value}
+                        type="button"
+                        onClick={() => setTheme(opt.value)}
+                        aria-pressed={active}
+                        className={cn(
+                          "inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors cursor-pointer",
+                          active
+                            ? "bg-card text-primary shadow-2xs ring-1 ring-[#00B0F0]/35"
+                            : "text-muted-foreground hover:text-foreground",
+                        )}
+                      >
+                        <opt.icon className="size-3" />
+                        <span>{opt.label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
             </div>
           </div>
         </div>

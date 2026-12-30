@@ -14,7 +14,6 @@ export const siteConfig = {
   /** Liên kết Fanpage Facebook chính thức */
   fanpageUrl: "https://www.facebook.com/share/1FojoHLvVg/?mibextid=wwXIfr",
   fanpageName: "Fanpage Thầy Khang Tiểu Học",
-  contactEmail: "lienhe@khohoclieu.vn",
   /** Giới hạn dung lượng (MB) khi tải lên */
   maxUploadMB: {
     image: 10,
