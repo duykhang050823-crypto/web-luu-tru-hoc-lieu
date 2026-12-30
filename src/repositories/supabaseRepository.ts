@@ -1,12 +1,17 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import {
+  getSiteBaseUrl,
+  GMAIL_INVALID_MESSAGE,
+  isValidGmail,
+  normalizeGmail,
+  translateAuthError,
+} from "@/lib/auth";
 import { createThumbnail, effectiveMime, safeStorageName, validateImage, validateMaterial } from "@/lib/files";
 import { slugify } from "@/lib/vietnamese";
 import { uid } from "@/lib/utils";
 import { buildSearchText } from "@/repositories/searchText";
 import { RepoError, type AuthUser, type CounterKind, type Repository } from "@/repositories/types";
 import type { Collection, Profile, Resource, ResourceInput, ResourceUploadFiles } from "@/types";
-
-const SITE_URL = import.meta.env.VITE_SITE_URL?.trim() || (typeof window !== "undefined" ? window.location.origin : "");
 
 const DEFAULT_THUMB_BY_TYPE: Record<Resource["resource_type"], string> = {
   web_app: "/seed/covers/bang-cuu-chuong-vui-nhon.svg",
@@ -63,7 +68,7 @@ export class SupabaseRepository implements Repository {
     return u;
   }
 
-  /* ==================== XÁC THỰC ==================== */
+  /* ==================== XÁC THỰC (CHỈ GMAIL + MẬT KHẨU) ==================== */
   async getCurrentUser(): Promise<AuthUser | null> {
     const { data, error } = await this.sb.auth.getUser();
     if (error || !data.user) return null;
@@ -72,67 +77,106 @@ export class SupabaseRepository implements Repository {
   }
 
   onAuthChange(cb: (user: AuthUser | null) => void): () => void {
-    const { data } = this.sb.auth.onAuthStateChange(async (_event, session) => {
+    let seq = 0;
+    const { data } = this.sb.auth.onAuthStateChange((_event, session) => {
+      const currentSeq = ++seq;
       if (!session?.user) {
         cb(null);
         return;
       }
-      const profile = await this.loadProfile(session.user.id, session.user.email ?? "");
-      cb({ id: session.user.id, email: session.user.email ?? "", profile });
+      const userId = session.user.id;
+      const email = session.user.email ?? "";
+      // Tách truy vấn profiles khỏi callback đồng bộ để tránh deadlock lock nội bộ của supabase-js
+      window.setTimeout(() => {
+        void this.loadProfile(userId, email).then((profile) => {
+          if (currentSeq === seq) {
+            cb({ id: userId, email, profile });
+          }
+        });
+      }, 0);
     });
-    return () => data.subscription.unsubscribe();
+    return () => {
+      seq++;
+      data.subscription.unsubscribe();
+    };
   }
 
   async signUp(input: { email: string; password: string; fullName: string }) {
+    const email = normalizeGmail(input.email);
+    if (!isValidGmail(email)) throw new RepoError(GMAIL_INVALID_MESSAGE, "validation");
+    if (input.password.length < 6) throw new RepoError("Mật khẩu cần có ít nhất 6 ký tự.", "validation");
+
+    const fullName = input.fullName.trim() || email.split("@")[0];
     const { data, error } = await this.sb.auth.signUp({
-      email: input.email.trim(),
+      email,
       password: input.password,
       options: {
-        data: { full_name: input.fullName.trim() },
-        emailRedirectTo: `${SITE_URL}/kho-cua-toi`,
+        data: { full_name: fullName },
+        emailRedirectTo: `${getSiteBaseUrl()}/kho-cua-toi`,
       },
     });
-    if (error) throw new RepoError(error.message, "auth");
-    if (!data.user) return { user: null, needsEmailConfirm: true };
-    if (!data.session) return { user: null, needsEmailConfirm: true };
-    const profile = await this.loadProfile(data.user.id, data.user.email ?? "");
-    return { user: { id: data.user.id, email: data.user.email ?? "", profile }, needsEmailConfirm: false };
+    if (error) throw new RepoError(translateAuthError(error), "auth");
+
+    // Khi Supabase bật Confirm email, đăng ký trùng email trả user có identities = []
+    if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+      throw new RepoError(
+        "Địa chỉ Gmail này đã được đăng ký. Vui lòng chuyển sang tab Đăng nhập hoặc Quên mật khẩu.",
+        "validation",
+      );
+    }
+
+    if (!data.user || !data.session) {
+      return { user: null, needsEmailConfirm: true };
+    }
+    const profile = await this.loadProfile(data.user.id, data.user.email ?? email);
+    return { user: { id: data.user.id, email: data.user.email ?? email, profile }, needsEmailConfirm: false };
   }
 
   async signIn(input: { email: string; password: string }): Promise<AuthUser> {
+    const email = normalizeGmail(input.email);
+    if (!isValidGmail(email)) throw new RepoError(GMAIL_INVALID_MESSAGE, "validation");
+    if (!input.password) throw new RepoError("Vui lòng nhập mật khẩu.", "validation");
+
+    // Dọn phiên cục bộ cũ/bị treo (nếu có) trước khi đăng nhập mới
+    await this.sb.auth.signOut({ scope: "local" }).catch(() => {});
+
     const { data, error } = await this.sb.auth.signInWithPassword({
-      email: input.email.trim(),
+      email,
       password: input.password,
     });
-    if (error || !data.user) throw new RepoError("Email hoặc mật khẩu chưa đúng.", "auth");
-    const profile = await this.loadProfile(data.user.id, data.user.email ?? "");
-    return { id: data.user.id, email: data.user.email ?? "", profile };
-  }
-
-  async signInWithGoogle(): Promise<void> {
-    const { error } = await this.sb.auth.signInWithOAuth({
-      provider: "google",
-      options: { redirectTo: `${SITE_URL}/kho-cua-toi` },
-    });
-    if (error) throw new RepoError(error.message, "auth");
+    if (error || !data.user) {
+      throw new RepoError(
+        translateAuthError(error ?? "Invalid login credentials"),
+        "auth",
+      );
+    }
+    const profile = await this.loadProfile(data.user.id, data.user.email ?? email);
+    return { id: data.user.id, email: data.user.email ?? email, profile };
   }
 
   async signOut(): Promise<void> {
     const { error } = await this.sb.auth.signOut();
-    if (error) throw new RepoError(error.message, "network");
+    if (error) {
+      // Fallback dọn phiên cục bộ nếu token đã hết hạn trên server
+      await this.sb.auth.signOut({ scope: "local" }).catch(() => {});
+    }
   }
 
-  async requestPasswordReset(email: string): Promise<{ demoLink?: string }> {
-    const { error } = await this.sb.auth.resetPasswordForEmail(email.trim(), {
-      redirectTo: `${SITE_URL}/dat-lai-mat-khau`,
+  async requestPasswordReset(emailRaw: string): Promise<{ demoLink?: string }> {
+    const email = normalizeGmail(emailRaw);
+    if (!isValidGmail(email)) throw new RepoError(GMAIL_INVALID_MESSAGE, "validation");
+
+    const { error } = await this.sb.auth.resetPasswordForEmail(email, {
+      redirectTo: `${getSiteBaseUrl()}/dat-lai-mat-khau`,
     });
-    if (error) throw new RepoError(error.message, "network");
+    if (error) throw new RepoError(translateAuthError(error), "network");
     return {};
   }
 
   async updatePassword(newPassword: string): Promise<void> {
+    if (newPassword.length < 6) throw new RepoError("Mật khẩu cần có ít nhất 6 ký tự.", "validation");
     const { error } = await this.sb.auth.updateUser({ password: newPassword });
-    if (error) throw new RepoError(error.message, "auth");
+    if (error) throw new RepoError(translateAuthError(error), "auth");
   }
 
   async updateProfile(

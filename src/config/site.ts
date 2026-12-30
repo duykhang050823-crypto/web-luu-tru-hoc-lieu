@@ -21,7 +21,7 @@ export const siteConfig = {
   /** Học liệu đăng trong N ngày gần đây được coi là “Mới đăng” */
   newWithinDays: 14,
   demoAccount: {
-    email: "giaovien@demo.vn",
+    email: "giaovien.demo@gmail.com",
     password: "demo1234",
     fullName: "Cô Lan (Tài khoản demo)",
   },

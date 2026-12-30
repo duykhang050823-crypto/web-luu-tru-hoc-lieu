@@ -60,25 +60,23 @@ create trigger trg_profiles_updated_at
   before update on public.profiles
   for each row execute function public.set_updated_at();
 
--- Tự động tạo hồ sơ khi người dùng đăng ký tài khoản mới
+-- Tự động tạo hồ sơ khi người dùng đăng ký tài khoản Gmail mới (không phụ thuộc Google OAuth)
 create or replace function public.handle_new_user()
 returns trigger
 language plpgsql
 security definer
 set search_path = ''
 as $$
+declare
+  v_email text := lower(trim(coalesce(new.email, '')));
+  v_name text := coalesce(
+    nullif(trim(coalesce(new.raw_user_meta_data, '{}'::jsonb) ->> 'full_name'), ''),
+    nullif(split_part(v_email, '@', 1), ''),
+    'Giáo viên'
+  );
 begin
   insert into public.profiles (id, email, full_name, avatar_url)
-  values (
-    new.id,
-    coalesce(new.email, ''),
-    coalesce(
-      nullif(trim(new.raw_user_meta_data ->> 'full_name'), ''),
-      nullif(trim(new.raw_user_meta_data ->> 'name'), ''),
-      split_part(coalesce(new.email, 'giaovien'), '@', 1)
-    ),
-    coalesce(new.raw_user_meta_data ->> 'avatar_url', '')
-  )
+  values (new.id, v_email, v_name, '')
   on conflict (id) do nothing;
   return new;
 end;

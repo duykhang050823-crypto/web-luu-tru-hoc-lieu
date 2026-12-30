@@ -1,13 +1,14 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Eye, EyeOff, KeyRound, Loader2, Mail, Sparkles } from "lucide-react";
+import { CheckCircle2, Eye, EyeOff, KeyRound, Loader2, Mail, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 import { siteConfig } from "@/config/site";
+import { GMAIL_INVALID_MESSAGE, isValidGmail, normalizeGmail, translateAuthError } from "@/lib/auth";
 import { isDemoMode, repo } from "@/repositories";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input, Label } from "@/components/ui/input";
-import { Separator, Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/primitives";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/primitives";
 
 interface AuthModalProps {
   open: boolean;
@@ -19,30 +20,59 @@ export function AuthModal({ open, initialTab = "signin", onOpenChange }: AuthMod
   const [tab, setTab] = useState<"signin" | "signup" | "forgot">(initialTab);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
   const [fullName, setFullName] = useState("");
   const [showPw, setShowPw] = useState(false);
+  const [showConfirmPw, setShowConfirmPw] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
   const [demoResetLink, setDemoResetLink] = useState<string | null>(null);
 
   useEffect(() => {
     if (open) {
       setTab(initialTab);
       setError(null);
+      setNotice(null);
       setDemoResetLink(null);
+      setSubmitting(false);
+      setPassword("");
+      setConfirmPassword("");
+      setShowPw(false);
+      setShowConfirmPw(false);
     }
   }, [open, initialTab]);
+
+  const switchTab = (next: "signin" | "signup" | "forgot") => {
+    setTab(next);
+    setError(null);
+    setNotice(null);
+    setDemoResetLink(null);
+  };
 
   const handleSignIn = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+    setNotice(null);
+
+    const cleanEmail = normalizeGmail(email);
+    setEmail(cleanEmail);
+    if (!isValidGmail(cleanEmail)) {
+      setError(GMAIL_INVALID_MESSAGE);
+      return;
+    }
+    if (!password) {
+      setError("Vui lòng nhập mật khẩu.");
+      return;
+    }
+
     setSubmitting(true);
     try {
-      const user = await repo.signIn({ email, password });
+      const user = await repo.signIn({ email: cleanEmail, password });
       toast.success(`Chào mừng ${user.profile.full_name} quay trở lại!`);
       onOpenChange(false);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Đăng nhập thất bại.");
+      setError(translateAuthError(err));
     } finally {
       setSubmitting(false);
     }
@@ -51,17 +81,44 @@ export function AuthModal({ open, initialTab = "signin", onOpenChange }: AuthMod
   const handleSignUp = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+    setNotice(null);
+
+    const cleanName = fullName.trim();
+    const cleanEmail = normalizeGmail(email);
+    setEmail(cleanEmail);
+
+    if (!cleanName) {
+      setError("Vui lòng nhập họ và tên hiển thị.");
+      return;
+    }
+    if (!isValidGmail(cleanEmail)) {
+      setError(GMAIL_INVALID_MESSAGE);
+      return;
+    }
+    if (password.length < 6) {
+      setError("Mật khẩu cần có ít nhất 6 ký tự.");
+      return;
+    }
+    if (password !== confirmPassword) {
+      setError("Mật khẩu xác nhận không khớp. Vui lòng kiểm tra lại.");
+      return;
+    }
+
     setSubmitting(true);
     try {
-      const res = await repo.signUp({ email, password, fullName });
+      const res = await repo.signUp({ email: cleanEmail, password, fullName: cleanName });
       if (res.needsEmailConfirm) {
-        toast.success("Đăng ký thành công! Vui lòng kiểm tra hộp thư để xác nhận email.");
+        setNotice(
+          `Đăng ký thành công cho ${cleanEmail}! Vui lòng mở hộp thư đến (và kiểm tra cả mục Thư rác / Spam) của Gmail để bấm vào liên kết xác nhận tài khoản trước khi đăng nhập.`,
+        );
+        setPassword("");
+        setConfirmPassword("");
       } else {
-        toast.success(`Tạo tài khoản thành công! Chào mừng ${res.user?.profile.full_name ?? "bạn"}.`);
+        toast.success(`Tạo tài khoản thành công! Chào mừng ${res.user?.profile.full_name ?? cleanName}.`);
+        onOpenChange(false);
       }
-      onOpenChange(false);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Không thể đăng ký tài khoản.");
+      setError(translateAuthError(err));
     } finally {
       setSubmitting(false);
     }
@@ -70,30 +127,31 @@ export function AuthModal({ open, initialTab = "signin", onOpenChange }: AuthMod
   const handleForgot = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+    setNotice(null);
     setDemoResetLink(null);
+
+    const cleanEmail = normalizeGmail(email);
+    setEmail(cleanEmail);
+    if (!isValidGmail(cleanEmail)) {
+      setError(GMAIL_INVALID_MESSAGE);
+      return;
+    }
+
     setSubmitting(true);
     try {
-      const res = await repo.requestPasswordReset(email);
+      const res = await repo.requestPasswordReset(cleanEmail);
       if (res.demoLink) {
         setDemoResetLink(res.demoLink);
         toast.success("Đã tạo liên kết đặt lại mật khẩu (Chế độ Demo).");
       } else {
-        toast.success("Đã gửi email hướng dẫn đặt lại mật khẩu. Vui lòng kiểm tra hộp thư.");
-        onOpenChange(false);
+        setNotice(
+          `Đã gửi liên kết đặt lại mật khẩu tới ${cleanEmail}. Hãy kiểm tra hộp thư đến (kể cả mục Thư rác / Spam) và bấm vào liên kết để tạo mật khẩu mới.`,
+        );
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Không thể gửi yêu cầu.");
+      setError(translateAuthError(err));
     } finally {
       setSubmitting(false);
-    }
-  };
-
-  const handleGoogle = async () => {
-    setError(null);
-    try {
-      await repo.signInWithGoogle();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Không thể đăng nhập bằng Google.");
     }
   };
 
@@ -101,6 +159,7 @@ export function AuthModal({ open, initialTab = "signin", onOpenChange }: AuthMod
     setEmail(siteConfig.demoAccount.email);
     setPassword(siteConfig.demoAccount.password);
     setError(null);
+    setNotice(null);
   };
 
   return (
@@ -110,26 +169,41 @@ export function AuthModal({ open, initialTab = "signin", onOpenChange }: AuthMod
           <DialogTitle>{tab === "forgot" ? "Quên mật khẩu" : `Tài khoản ${siteConfig.name}`}</DialogTitle>
           <DialogDescription>
             {tab === "forgot"
-              ? "Nhập email đã đăng ký để nhận liên kết đặt lại mật khẩu mới."
-              : "Đăng nhập để tải lên học liệu Công khai/Riêng tư và lưu Bộ sưu tập cá nhân."}
+              ? "Nhập địa chỉ Gmail đã đăng ký để nhận liên kết đặt lại mật khẩu mới."
+              : "Đăng nhập bằng Gmail để tải lên học liệu Công khai/Riêng tư và lưu Bộ sưu tập cá nhân."}
           </DialogDescription>
         </DialogHeader>
 
         {error && (
-          <div role="alert" className="rounded-xl border border-destructive/30 bg-destructive/10 px-3.5 py-2.5 text-sm text-destructive">
+          <div
+            role="alert"
+            data-testid="auth-error"
+            className="rounded-xl border border-destructive/30 bg-destructive/10 px-3.5 py-2.5 text-sm text-destructive"
+          >
             {error}
           </div>
         )}
 
+        {notice && (
+          <div
+            role="status"
+            data-testid="auth-notice"
+            className="flex items-start gap-2.5 rounded-xl border border-primary/30 bg-primary-soft/60 px-3.5 py-3 text-sm text-primary-soft-foreground"
+          >
+            <CheckCircle2 className="size-4 shrink-0 mt-0.5 text-primary" />
+            <span>{notice}</span>
+          </div>
+        )}
+
         {tab === "forgot" ? (
-          <form onSubmit={handleForgot} className="flex flex-col gap-3.5">
+          <form onSubmit={handleForgot} noValidate className="flex flex-col gap-3.5">
             <div className="flex flex-col gap-1.5">
-              <Label htmlFor="forgot-email">Email tài khoản</Label>
+              <Label htmlFor="forgot-email">Địa chỉ Gmail tài khoản</Label>
               <Input
                 id="forgot-email"
                 type="email"
-                required
-                placeholder="giaovien@truonghoc.edu.vn"
+                autoComplete="email"
+                placeholder="tenban@gmail.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
               />
@@ -137,7 +211,7 @@ export function AuthModal({ open, initialTab = "signin", onOpenChange }: AuthMod
 
             {demoResetLink && (
               <div className="rounded-xl border border-primary/25 bg-primary-soft/60 p-3 text-xs text-primary-soft-foreground">
-                <p className="font-semibold">Chế độ Demo (không gửi email thật):</p>
+                <p className="font-semibold">Chế độ Demo (không gửi mail thật):</p>
                 <Link
                   to={demoResetLink}
                   onClick={() => onOpenChange(false)}
@@ -148,29 +222,29 @@ export function AuthModal({ open, initialTab = "signin", onOpenChange }: AuthMod
               </div>
             )}
 
-            <Button type="submit" disabled={submitting} className="w-full">
+            <Button type="submit" disabled={submitting} data-testid="forgot-submit" className="w-full">
               {submitting ? <Loader2 className="size-4 animate-spin" /> : <KeyRound className="size-4" />}
               Gửi liên kết đặt lại mật khẩu
             </Button>
 
-            <Button type="button" variant="ghost" size="sm" onClick={() => setTab("signin")}>
+            <Button type="button" variant="ghost" size="sm" onClick={() => switchTab("signin")}>
               ← Quay lại đăng nhập
             </Button>
           </form>
         ) : (
-          <Tabs value={tab} onValueChange={(v) => { setTab(v as "signin" | "signup"); setError(null); }}>
+          <Tabs value={tab} onValueChange={(v) => switchTab(v as "signin" | "signup")}>
             <TabsList className="grid w-full grid-cols-2">
               <TabsTrigger value="signin">Đăng nhập</TabsTrigger>
               <TabsTrigger value="signup">Đăng ký</TabsTrigger>
             </TabsList>
 
-            {/* ĐĂNG NHẬP */}
+            {/* ĐĂNG NHẬP BẰNG GMAIL */}
             <TabsContent value="signin" className="flex flex-col gap-3.5">
               {isDemoMode && (
                 <div className="rounded-xl border border-primary/20 bg-primary-soft/55 p-3 text-xs text-primary-soft-foreground">
                   <div className="flex items-center justify-between gap-2">
                     <span className="inline-flex items-center gap-1 font-bold">
-                      <Sparkles className="size-3.5" /> Tài khoản Demo có sẵn
+                      <Sparkles className="size-3.5" /> Tài khoản Demo (ngoại tuyến)
                     </span>
                     <button
                       type="button"
@@ -182,21 +256,20 @@ export function AuthModal({ open, initialTab = "signin", onOpenChange }: AuthMod
                     </button>
                   </div>
                   <div className="mt-1.5 font-mono text-[11px]">
-                    Email: <strong>{siteConfig.demoAccount.email}</strong> · MK:{" "}
+                    Gmail: <strong>{siteConfig.demoAccount.email}</strong> · MK:{" "}
                     <strong>{siteConfig.demoAccount.password}</strong>
                   </div>
                 </div>
               )}
 
-              <form onSubmit={handleSignIn} className="flex flex-col gap-3">
+              <form onSubmit={handleSignIn} noValidate className="flex flex-col gap-3">
                 <div className="flex flex-col gap-1.5">
-                  <Label htmlFor="signin-email">Email</Label>
+                  <Label htmlFor="signin-email">Gmail</Label>
                   <Input
                     id="signin-email"
                     type="email"
-                    required
                     autoComplete="email"
-                    placeholder="giaovien@demo.vn"
+                    placeholder="tenban@gmail.com"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                   />
@@ -207,7 +280,7 @@ export function AuthModal({ open, initialTab = "signin", onOpenChange }: AuthMod
                     <Label htmlFor="signin-password">Mật khẩu</Label>
                     <button
                       type="button"
-                      onClick={() => setTab("forgot")}
+                      onClick={() => switchTab("forgot")}
                       className="text-xs font-semibold text-primary hover:underline cursor-pointer"
                     >
                       Quên mật khẩu?
@@ -217,7 +290,6 @@ export function AuthModal({ open, initialTab = "signin", onOpenChange }: AuthMod
                     <Input
                       id="signin-password"
                       type={showPw ? "text" : "password"}
-                      required
                       autoComplete="current-password"
                       placeholder="Nhập mật khẩu"
                       value={password}
@@ -237,45 +309,44 @@ export function AuthModal({ open, initialTab = "signin", onOpenChange }: AuthMod
 
                 <Button type="submit" disabled={submitting} data-testid="signin-submit" className="w-full mt-1">
                   {submitting ? <Loader2 className="size-4 animate-spin" /> : <Mail className="size-4" />}
-                  Đăng nhập bằng Email
+                  Đăng nhập bằng Gmail
                 </Button>
               </form>
             </TabsContent>
 
-            {/* ĐĂNG KÝ */}
+            {/* ĐĂNG KÝ BẰNG GMAIL */}
             <TabsContent value="signup" className="flex flex-col gap-3.5">
-              <form onSubmit={handleSignUp} className="flex flex-col gap-3">
+              <form onSubmit={handleSignUp} noValidate className="flex flex-col gap-3">
                 <div className="flex flex-col gap-1.5">
-                  <Label htmlFor="signup-name">Họ và tên giáo viên</Label>
+                  <Label htmlFor="signup-name">Họ và tên hiển thị</Label>
                   <Input
                     id="signup-name"
                     type="text"
-                    required
+                    autoComplete="name"
                     placeholder="Ví dụ: Cô Nguyễn Thị Minh"
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
                   />
                 </div>
+
                 <div className="flex flex-col gap-1.5">
-                  <Label htmlFor="signup-email">Email</Label>
+                  <Label htmlFor="signup-email">Gmail</Label>
                   <Input
                     id="signup-email"
                     type="email"
-                    required
                     autoComplete="email"
-                    placeholder="minh@truonghoc.edu.vn"
+                    placeholder="tenban@gmail.com"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                   />
                 </div>
+
                 <div className="flex flex-col gap-1.5">
                   <Label htmlFor="signup-password">Mật khẩu (tối thiểu 6 ký tự)</Label>
                   <div className="relative">
                     <Input
                       id="signup-password"
                       type={showPw ? "text" : "password"}
-                      required
-                      minLength={6}
                       autoComplete="new-password"
                       placeholder="Nhập mật khẩu"
                       value={password}
@@ -292,28 +363,36 @@ export function AuthModal({ open, initialTab = "signin", onOpenChange }: AuthMod
                     </button>
                   </div>
                 </div>
+
+                <div className="flex flex-col gap-1.5">
+                  <Label htmlFor="signup-confirm-password">Xác nhận lại mật khẩu</Label>
+                  <div className="relative">
+                    <Input
+                      id="signup-confirm-password"
+                      type={showConfirmPw ? "text" : "password"}
+                      autoComplete="new-password"
+                      placeholder="Nhập lại mật khẩu"
+                      value={confirmPassword}
+                      onChange={(e) => setConfirmPassword(e.target.value)}
+                      className="pr-10"
+                    />
+                    <button
+                      type="button"
+                      aria-label={showConfirmPw ? "Ẩn mật khẩu xác nhận" : "Hiện mật khẩu xác nhận"}
+                      onClick={() => setShowConfirmPw((v) => !v)}
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1 text-muted-foreground hover:text-foreground cursor-pointer"
+                    >
+                      {showConfirmPw ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+                    </button>
+                  </div>
+                </div>
+
                 <Button type="submit" disabled={submitting} data-testid="signup-submit" className="w-full mt-1">
-                  {submitting && <Loader2 className="size-4 animate-spin" />}
-                  Tạo tài khoản miễn phí
+                  {submitting ? <Loader2 className="size-4 animate-spin" /> : <Mail className="size-4" />}
+                  Đăng ký bằng Gmail
                 </Button>
               </form>
             </TabsContent>
-
-            <div className="relative my-3 flex items-center">
-              <Separator className="flex-1" />
-              <span className="px-3 text-xs text-muted-foreground">hoặc</span>
-              <Separator className="flex-1" />
-            </div>
-
-            <Button type="button" variant="outline" onClick={handleGoogle} className="w-full">
-              <svg className="size-4" viewBox="0 0 24 24" aria-hidden="true">
-                <path fill="#4285F4" d="M21.8 12.2c0-.7-.1-1.4-.2-2H12v3.8h5.5a4.7 4.7 0 0 1-2 3.1v2.6h3.3c1.9-1.8 3-4.4 3-7.5z" />
-                <path fill="#34A853" d="M12 22c2.7 0 5-.9 6.7-2.4l-3.3-2.6c-.9.6-2.1 1-3.4 1-2.6 0-4.9-1.8-5.7-4.2H2.9v2.7A10 10 0 0 0 12 22z" />
-                <path fill="#FBBC05" d="M6.3 13.8a6 6 0 0 1 0-3.6V7.5H2.9a10 10 0 0 0 0 9l3.4-2.7z" />
-                <path fill="#EA4335" d="M12 6c1.5 0 2.8.5 3.9 1.5l2.9-2.9A10 10 0 0 0 2.9 7.5l3.4 2.7C7.1 7.8 9.4 6 12 6z" />
-              </svg>
-              Tiếp tục với Google {isDemoMode ? "(khi bật Supabase)" : ""}
-            </Button>
           </Tabs>
         )}
       </DialogContent>

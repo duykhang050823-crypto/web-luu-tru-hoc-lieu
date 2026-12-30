@@ -171,7 +171,7 @@ export function MyWorkspacePage({ onOpenAuth, onOpenUpload, onBookmark }: MyWork
         </div>
         <h1 className="font-display text-2xl font-bold">Không gian cá nhân của bạn</h1>
         <p className="text-sm text-muted-foreground">
-          Đăng nhập bằng Email để tải lên, lưu trữ giáo án, trò chơi PowerPoint, Web App ở chế độ{" "}
+          Đăng nhập bằng Gmail để tải lên, lưu trữ giáo án, trò chơi PowerPoint, Web App ở chế độ{" "}
           <strong>Công khai</strong> hoặc <strong>Riêng tư</strong> chỉ mình bạn xem.
         </p>
         <Button size="lg" onClick={onOpenAuth} className="rounded-full px-6">

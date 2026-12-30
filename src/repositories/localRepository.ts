@@ -1,4 +1,5 @@
 import { siteConfig } from "@/config/site";
+import { GMAIL_INVALID_MESSAGE, isValidGmail, normalizeGmail } from "@/lib/auth";
 import {
   DEMO_USER_ID,
   SEED_COLLECTION_ITEMS,
@@ -39,7 +40,7 @@ import type {
 } from "@/types";
 
 const SESSION_KEY = "khls-demo-session";
-const SEED_VERSION = 2;
+const SEED_VERSION = 3;
 
 interface StoredUser extends Profile {
   password_hash: string;
@@ -124,6 +125,9 @@ export class LocalRepository implements Repository {
     if (!demoUser) {
       const password_hash = await hashPassword(siteConfig.demoAccount.password);
       await idbPut<StoredUser>("users", { ...SEED_DEMO_PROFILE, password_hash });
+    } else if (demoUser.email !== siteConfig.demoAccount.email) {
+      demoUser.email = siteConfig.demoAccount.email;
+      await idbPut<StoredUser>("users", demoUser);
     }
 
     const existingCols = await idbGetAll<StoredCollection>("collections");
@@ -193,13 +197,18 @@ export class LocalRepository implements Repository {
 
   async signUp(input: { email: string; password: string; fullName: string }) {
     await this.ensureSeeded();
-    const email = input.email.trim().toLowerCase();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new RepoError("Email không hợp lệ.", "validation");
-    if (input.password.length < 6) throw new RepoError("Mật khẩu cần tối thiểu 6 ký tự.", "validation");
+    const email = normalizeGmail(input.email);
+    if (!isValidGmail(email)) throw new RepoError(GMAIL_INVALID_MESSAGE, "validation");
+    if (input.password.length < 6) throw new RepoError("Mật khẩu cần có ít nhất 6 ký tự.", "validation");
     const fullName = input.fullName.trim() || email.split("@")[0];
 
     const dup = await idbGetByIndex<StoredUser>("users", "email", email);
-    if (dup) throw new RepoError("Email này đã được đăng ký. Hãy chuyển sang Đăng nhập.", "validation");
+    if (dup) {
+      throw new RepoError(
+        "Địa chỉ Gmail này đã được đăng ký. Vui lòng chuyển sang tab Đăng nhập hoặc Quên mật khẩu.",
+        "validation",
+      );
+    }
 
     const user: StoredUser = {
       id: uid(),
@@ -220,22 +229,26 @@ export class LocalRepository implements Repository {
 
   async signIn(input: { email: string; password: string }): Promise<AuthUser> {
     await this.ensureSeeded();
-    const email = input.email.trim().toLowerCase();
+    const email = normalizeGmail(input.email);
+    if (!isValidGmail(email)) throw new RepoError(GMAIL_INVALID_MESSAGE, "validation");
     const user = await idbGetByIndex<StoredUser>("users", "email", email);
-    if (!user) throw new RepoError("Email hoặc mật khẩu chưa đúng.", "auth");
+    if (!user) {
+      throw new RepoError(
+        "Gmail hoặc mật khẩu chưa đúng. Nếu bạn chưa có tài khoản, hãy chuyển sang tab Đăng ký.",
+        "auth",
+      );
+    }
     const hash = await hashPassword(input.password);
-    if (user.password_hash !== hash) throw new RepoError("Email hoặc mật khẩu chưa đúng.", "auth");
+    if (user.password_hash !== hash) {
+      throw new RepoError(
+        "Gmail hoặc mật khẩu chưa đúng. Nếu bạn chưa có tài khoản, hãy chuyển sang tab Đăng ký.",
+        "auth",
+      );
+    }
     this.writeSessionUserId(user.id);
     const auth = this.toAuthUser(user);
     this.emitAuth(auth);
     return auth;
-  }
-
-  async signInWithGoogle(): Promise<void> {
-    throw new RepoError(
-      "Đăng nhập Google chỉ hoạt động khi kết nối Supabase thật. Hãy dùng Email & Mật khẩu hoặc tài khoản demo.",
-      "validation",
-    );
   }
 
   async signOut(): Promise<void> {
@@ -245,9 +258,10 @@ export class LocalRepository implements Repository {
 
   async requestPasswordReset(emailRaw: string): Promise<{ demoLink?: string }> {
     await this.ensureSeeded();
-    const email = emailRaw.trim().toLowerCase();
+    const email = normalizeGmail(emailRaw);
+    if (!isValidGmail(email)) throw new RepoError(GMAIL_INVALID_MESSAGE, "validation");
     const user = await idbGetByIndex<StoredUser>("users", "email", email);
-    if (!user) throw new RepoError("Không tìm thấy tài khoản với email này.", "not_found");
+    if (!user) throw new RepoError("Không tìm thấy tài khoản với địa chỉ Gmail này.", "not_found");
     const token = uid();
     await idbPut<ResetToken>("meta", {
       key: `reset:${token}`,

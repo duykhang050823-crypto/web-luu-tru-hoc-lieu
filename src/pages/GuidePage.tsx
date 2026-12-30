@@ -101,7 +101,7 @@ export function GuidePage() {
             <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-xs">VITE_SUPABASE_ANON_KEY</code>. Hệ thống sẽ tự chuyển sang chế độ Production.
           </li>
           <li>
-            Xem hướng dẫn chi tiết từng bước (kèm bật đăng nhập Email &amp; Google OAuth, deploy Vercel) trong file{" "}
+            Xem hướng dẫn chi tiết từng bước (kèm cấu hình đăng nhập Gmail &amp; Mật khẩu, deploy Vercel) trong file{" "}
             <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-xs">HUONG_DAN_KET_NOI_SUPABASE.md</code> ở thư mục gốc dự án.
           </li>
         </ol>

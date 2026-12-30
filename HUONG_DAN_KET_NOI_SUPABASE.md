@@ -25,13 +25,13 @@
 
 ---
 
-## Bước 3: Bật đăng nhập Email & Quên mật khẩu (và tùy chọn Google OAuth)
-1. Vào **Authentication → Providers**:
-   - **Email**: Mặc định đã bật. Nếu muốn người dùng đăng ký xong vào dùng ngay không cần bấm link xác nhận email, bạn có thể tắt mục **Confirm email** (hoặc giữ bật để xác thực email thật).
-   - **Google** *(tùy chọn)*: Bật công tắc Google, nhập `Client ID` và `Client Secret` từ Google Cloud Console, và gắn Callback URL mà Supabase cung cấp.
+## Bước 3: Bật đăng nhập Gmail & Quên mật khẩu
+1. Vào **Authentication → Providers → Email**:
+   - Đảm bảo công tắc **Enable Email provider** đang bật.
+   - Nếu muốn người dùng đăng ký xong vào dùng ngay không cần bấm link xác nhận trong hộp thư Gmail, bạn có thể tắt mục **Confirm email** (hoặc giữ bật để xác thực Gmail thật).
 2. Vào **Authentication → URL Configuration**:
    - **Site URL**: nhập địa chỉ trang web sau khi deploy (ví dụ `https://kho-hoc-lieu.vercel.app`, hoặc `http://localhost:5173` khi thử ở máy).
-   - **Redirect URLs**: thêm `http://localhost:5173/**` và `https://<ten-mien-cua-ban>.vercel.app/**`.
+   - **Redirect URLs**: thêm `http://localhost:5173/**` và `https://<ten-mien-cua-ban>.vercel.app/**` để liên kết xác nhận Gmail và đặt lại mật khẩu hoạt động chính xác.
 
 ---
 

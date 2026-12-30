@@ -151,9 +151,10 @@ test.describe("Kho Học Liệu Số – Kiểm thử E2E toàn diện", () => {
     await expect(page.getByTestId("auth-modal")).toBeVisible();
     await page.getByRole("tab", { name: "Đăng ký" }).click();
 
-    await page.getByLabel("Họ và tên giáo viên").fill("Cô Thu Trang");
-    await page.locator("#signup-email").fill("thutrang.test@truonghoc.vn");
+    await page.getByLabel("Họ và tên hiển thị").fill("Cô Thu Trang");
+    await page.locator("#signup-email").fill("thutrang.test@gmail.com");
     await page.locator("#signup-password").fill("matkhau123");
+    await page.locator("#signup-confirm-password").fill("matkhau123");
     await page.getByTestId("signup-submit").click();
 
     // Đã đăng nhập -> hiện link Kho của tôi

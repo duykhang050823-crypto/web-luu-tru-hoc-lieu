@@ -31,7 +31,6 @@ export interface Repository {
   onAuthChange(cb: (user: AuthUser | null) => void): () => void;
   signUp(input: { email: string; password: string; fullName: string }): Promise<{ user: AuthUser | null; needsEmailConfirm: boolean }>;
   signIn(input: { email: string; password: string }): Promise<AuthUser>;
-  signInWithGoogle(): Promise<void>;
   signOut(): Promise<void>;
   /** Trả về link đặt lại (chỉ chế độ demo) để mô phỏng email */
   requestPasswordReset(email: string): Promise<{ demoLink?: string }>;

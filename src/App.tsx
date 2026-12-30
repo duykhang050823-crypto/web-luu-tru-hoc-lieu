@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
+import { BrowserRouter, Navigate, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster, toast } from "sonner";
 import { siteConfig } from "@/config/site";
@@ -30,6 +30,21 @@ const queryClient = new QueryClient({
 function AppShell() {
   const { user } = useAuth();
   const { resolved } = useTheme();
+  const location = useLocation();
+  const navigate = useNavigate();
+  const prevUserIdRef = useRef<string | null>(null);
+
+  // Khi đang đăng nhập mà đăng xuất ở trang cá nhân -> chuyển ngay về Kho công khai
+  useEffect(() => {
+    const prevId = prevUserIdRef.current;
+    const curId = user?.id ?? null;
+    prevUserIdRef.current = curId;
+    if (prevId && !curId) {
+      if (["/kho-cua-toi", "/bo-suu-tap", "/ho-so"].includes(location.pathname)) {
+        navigate("/", { replace: true });
+      }
+    }
+  }, [user, location.pathname, navigate]);
 
   const [authOpen, setAuthOpen] = useState(false);
   const [authTab, setAuthTab] = useState<"signin" | "signup">("signin");
