@@ -97,7 +97,7 @@ test.describe("Kho Học Liệu Số Tiểu Học (KNTTVCS) – Kiểm thử E2E
     await expect(page.getByRole("link", { name: "Kho của tôi" })).toBeVisible();
 
     // Tạo 1 Phiếu học tập (Lớp 3 – Toán)
-    await page.getByRole("button", { name: /Đăng học liệu/i }).click();
+    await page.getByRole("button", { name: "Đăng học liệu mới" }).click();
     await selectRadixOption(page, "Chọn loại học liệu", "Phiếu học tập");
     await selectRadixOption(page, "Chọn lớp Tiểu học", "Lớp 3");
     await selectRadixOption(page, "Chọn môn học Tiểu học", /^Toán$/);
@@ -107,7 +107,7 @@ test.describe("Kho Học Liệu Số Tiểu Học (KNTTVCS) – Kiểm thử E2E
     await expect(page.getByRole("heading", { name: "Phiếu học tập Toán 3 – Ôn bảng nhân 6" })).toBeVisible();
 
     // Tạo 1 Trò chơi (Lớp 4 – Khoa học)
-    await page.getByRole("button", { name: /Đăng học liệu/i }).click();
+    await page.getByRole("button", { name: "Đăng học liệu mới" }).click();
     await selectRadixOption(page, "Chọn loại học liệu", "Trò chơi");
     await selectRadixOption(page, "Chọn lớp Tiểu học", "Lớp 4");
     await selectRadixOption(page, "Chọn môn học Tiểu học", /^Khoa học$/);

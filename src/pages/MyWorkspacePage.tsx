@@ -1,14 +1,12 @@
 import { useCallback, useMemo, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
+import { motion } from "framer-motion";
 import {
-  Download,
   Globe,
   Heart,
   Layers,
   Lock,
   LogIn,
-  Plus,
-  Upload,
 } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "@/contexts/AuthContext";
@@ -20,6 +18,7 @@ import { isDemoMode, repo } from "@/repositories";
 import type { BackupPayload, Resource } from "@/types";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { WorkspaceHeroBanner } from "@/components/hero/PortalHero";
 import { FilterBar } from "@/components/catalog/FilterBar";
 import { ResourceGrid } from "@/components/catalog/ResourceGrid";
 import { ResourceViewerModal } from "@/components/viewer/ResourceViewerModal";
@@ -29,6 +28,8 @@ interface MyWorkspacePageProps {
   onOpenUpload: (editing?: Resource) => void;
   onBookmark: (resource: Resource) => void;
 }
+
+const PILL_SPRING = { type: "spring" as const, stiffness: 420, damping: 32 };
 
 export function MyWorkspacePage({ onOpenAuth, onOpenUpload, onBookmark }: MyWorkspacePageProps) {
   const { user } = useAuth();
@@ -164,109 +165,154 @@ export function MyWorkspacePage({ onOpenAuth, onOpenUpload, onBookmark }: MyWork
   if (!user) {
     return (
       <Card className="mx-auto max-w-lg flex flex-col items-center gap-4 p-10 text-center">
-        <div className="flex size-14 items-center justify-center rounded-2xl bg-primary-soft text-primary-soft-foreground">
-          <Layers className="size-7" />
+        <div className="flex size-16 items-center justify-center rounded-2xl bg-gradient-to-br from-teal-400 to-teal-700 text-white clay-icon">
+          <Layers className="size-8" />
         </div>
         <h1 className="font-display text-2xl font-bold">Không gian cá nhân của bạn</h1>
-        <p className="text-sm text-muted-foreground">
+        <p className="text-sm text-muted-foreground leading-relaxed">
           Đăng nhập bằng Gmail để tải lên, lưu trữ KHBD, Phiếu học tập, Trò chơi, Web App Tiểu học (KNTT) ở chế độ{" "}
           <strong>Công khai</strong> hoặc <strong>Riêng tư</strong> chỉ mình bạn xem.
         </p>
-        <Button size="lg" onClick={onOpenAuth} className="rounded-full px-6">
+        <Button size="lg" onClick={onOpenAuth} className="rounded-full px-6 font-bold">
           <LogIn className="size-4" /> Đăng nhập / Đăng ký
         </Button>
       </Card>
     );
   }
 
+  const statCards = [
+    {
+      label: "Tổng học liệu",
+      value: String(stats.total),
+      sub: "Học liệu trong kho cá nhân",
+      icon: Layers,
+      iconBg: "from-teal-400 to-teal-700",
+      tint: "hover:border-teal-300/80 dark:hover:border-teal-500/40",
+      labelColor: "text-teal-700 dark:text-teal-300",
+    },
+    {
+      label: "Công khai",
+      value: String(stats.pub),
+      sub: "Đang chia sẻ cho giáo viên",
+      icon: Globe,
+      iconBg: "from-emerald-400 to-emerald-600",
+      tint: "hover:border-emerald-300/80 dark:hover:border-emerald-500/40",
+      labelColor: "text-emerald-700 dark:text-emerald-300",
+    },
+    {
+      label: "Riêng tư",
+      value: String(stats.priv),
+      sub: "Bản nháp chỉ mình bạn xem",
+      icon: Lock,
+      iconBg: "from-amber-400 to-orange-500",
+      tint: "hover:border-amber-300/80 dark:hover:border-amber-500/40",
+      labelColor: "text-amber-700 dark:text-amber-300",
+    },
+    {
+      label: "Thích · Tải về",
+      value: `${formatCount(stats.likes)} / ${formatCount(stats.downloads)}`,
+      sub: "Lượt yêu thích & lượt tải",
+      icon: Heart,
+      iconBg: "from-rose-400 to-rose-600",
+      tint: "hover:border-rose-300/80 dark:hover:border-rose-500/40",
+      labelColor: "text-rose-600 dark:text-rose-300",
+    },
+  ];
+
   return (
-    <div className="flex flex-col gap-5">
-      {/* Tiêu đề & Nút sao lưu */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="font-display text-2xl font-extrabold text-foreground">Kho học liệu của tôi</h1>
-          <p className="text-sm text-muted-foreground">
-            Quản lý các học liệu Công khai và bản nháp Riêng tư của <strong>{user.profile.full_name}</strong>.
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          {isDemoMode && (
-            <>
-              <Button variant="outline" size="sm" onClick={handleExport} className="rounded-full">
-                <Download className="size-4" /> Xuất JSON
-              </Button>
-              <Button variant="outline" size="sm" onClick={() => importRef.current?.click()} className="rounded-full">
-                <Upload className="size-4" /> Nhập JSON
-              </Button>
-              <input
-                ref={importRef}
-                type="file"
-                accept="application/json,.json"
-                className="hidden"
-                onChange={(e) => {
-                  void handleImport(e.target.files?.[0]);
-                  e.target.value = "";
-                }}
-              />
-            </>
-          )}
-          <Button onClick={() => onOpenUpload()} className="rounded-full">
-            <Plus className="size-4" /> Đăng học liệu mới
-          </Button>
-        </div>
+    <div className="flex flex-col gap-5 sm:gap-6">
+      <WorkspaceHeroBanner
+        userName={user.profile.full_name}
+        isDemoMode={isDemoMode}
+        onExport={handleExport}
+        onImportClick={() => importRef.current?.click()}
+        onOpenUpload={() => onOpenUpload()}
+      />
+
+      {isDemoMode && (
+        <input
+          ref={importRef}
+          type="file"
+          accept="application/json,.json"
+          className="hidden"
+          onChange={(e) => {
+            void handleImport(e.target.files?.[0]);
+            e.target.value = "";
+          }}
+        />
+      )}
+
+      {/* 4 Thẻ thống kê 3D Clay nổi khối (xóa cảm giác hộp trắng trống trải) */}
+      <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4" data-testid="workspace-stats">
+        {statCards.map((item) => (
+          <Card
+            key={item.label}
+            className={cn(
+              "group relative overflow-hidden p-4 sm:p-5 transition-[transform,box-shadow,border-color] duration-200 hover:-translate-y-1 hover:shadow-card-hover",
+              item.tint,
+            )}
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <div className={cn("text-xs font-bold uppercase tracking-wide", item.labelColor)}>
+                  {item.label}
+                </div>
+                <div className="mt-2 font-display text-3xl font-extrabold tracking-tight text-foreground tabular-nums">
+                  {item.value}
+                </div>
+                <p className="mt-1 text-xs text-muted-foreground truncate">{item.sub}</p>
+              </div>
+              <div
+                className={cn(
+                  "flex size-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br text-white clay-icon transition-transform duration-200 group-hover:scale-105 group-hover:-rotate-3",
+                  item.iconBg,
+                )}
+              >
+                <item.icon className="size-5" />
+              </div>
+            </div>
+          </Card>
+        ))}
       </div>
 
-      {/* Thẻ thống kê nhanh */}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <Card className="p-4">
-          <div className="text-xs font-semibold text-muted-foreground">Tổng học liệu</div>
-          <div className="mt-1 font-display text-2xl font-extrabold text-foreground">{stats.total}</div>
-        </Card>
-        <Card className="p-4">
-          <div className="inline-flex items-center gap-1 text-xs font-semibold text-teal-700 dark:text-teal-300">
-            <Globe className="size-3.5" /> Công khai
-          </div>
-          <div className="mt-1 font-display text-2xl font-extrabold text-foreground">{stats.pub}</div>
-        </Card>
-        <Card className="p-4">
-          <div className="inline-flex items-center gap-1 text-xs font-semibold text-amber-700 dark:text-amber-300">
-            <Lock className="size-3.5" /> Riêng tư
-          </div>
-          <div className="mt-1 font-display text-2xl font-extrabold text-foreground">{stats.priv}</div>
-        </Card>
-        <Card className="p-4">
-          <div className="inline-flex items-center gap-1 text-xs font-semibold text-rose-600 dark:text-rose-400">
-            <Heart className="size-3.5" /> Thích · Tải về
-          </div>
-          <div className="mt-1 font-display text-2xl font-extrabold text-foreground">
-            {formatCount(stats.likes)} <span className="text-sm font-semibold text-muted-foreground">/ {formatCount(stats.downloads)}</span>
-          </div>
-        </Card>
-      </div>
-
-      {/* Tab Công khai / Riêng tư */}
-      <div className="flex flex-wrap items-center gap-2">
+      {/* Tab lọc quyền hiển thị trượt lò xo layoutId */}
+      <div
+        role="tablist"
+        aria-label="Lọc theo quyền hiển thị"
+        className="inline-flex w-fit flex-wrap items-center gap-1 rounded-full border border-border/80 bg-card/85 p-1 shadow-xs"
+      >
         {(
           [
             { key: "all", label: `Tất cả (${stats.total})` },
             { key: "public", label: `Công khai (${stats.pub})` },
             { key: "private", label: `Riêng tư (${stats.priv})` },
           ] as const
-        ).map((t) => (
-          <button
-            key={t.key}
-            type="button"
-            onClick={() => setVisTab(t.key)}
-            className={cn(
-              "rounded-full px-4 py-1.5 text-sm font-semibold transition-all cursor-pointer",
-              visTab === t.key
-                ? "bg-primary text-primary-foreground shadow-xs"
-                : "bg-card/85 text-muted-foreground border border-border hover:text-foreground",
-            )}
-          >
-            {t.label}
-          </button>
-        ))}
+        ).map((t) => {
+          const active = visTab === t.key;
+          return (
+            <button
+              key={t.key}
+              type="button"
+              role="tab"
+              aria-selected={active}
+              onClick={() => setVisTab(t.key)}
+              className={cn(
+                "relative min-h-[38px] rounded-full px-4 py-1.5 text-sm font-semibold transition-colors cursor-pointer tabular-nums",
+                active ? "text-primary-foreground" : "text-muted-foreground hover:text-foreground",
+              )}
+            >
+              {active && (
+                <motion.span
+                  layoutId="workspace-vis-pill"
+                  transition={PILL_SPRING}
+                  className="absolute inset-0 rounded-full bg-primary shadow-xs"
+                  aria-hidden="true"
+                />
+              )}
+              <span className="relative z-10">{t.label}</span>
+            </button>
+          );
+        })}
       </div>
 
       <FilterBar

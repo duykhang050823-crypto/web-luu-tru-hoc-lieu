@@ -1,9 +1,10 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { applyFilters, DEFAULT_FILTERS, facetOptions, filtersToParams, parseFilters, type FilterState } from "@/lib/filters";
 import { useLikedIds, usePublicResources, useToggleLike } from "@/hooks/useCatalog";
 import { repo } from "@/repositories";
 import type { Resource } from "@/types";
+import { PublicPortalHero } from "@/components/hero/PortalHero";
 import { FilterBar } from "@/components/catalog/FilterBar";
 import { ResourceGrid } from "@/components/catalog/ResourceGrid";
 import { ResourceViewerModal } from "@/components/viewer/ResourceViewerModal";
@@ -19,6 +20,7 @@ export function PublicHubPage({ onRequireAuth, onBookmark, onOpenUpload }: Publi
   const { data: resources = [], isLoading } = usePublicResources();
   const { data: likedList = [] } = useLikedIds();
   const toggleLike = useToggleLike(onRequireAuth);
+  const catalogRef = useRef<HTMLDivElement>(null);
 
   const [selected, setSelected] = useState<Resource | null>(null);
   const filters = useMemo(() => parseFilters(searchParams), [searchParams]);
@@ -47,65 +49,86 @@ export function PublicHubPage({ onRequireAuth, onBookmark, onOpenUpload }: Publi
 
   const handleFiltersChange = useCallback(
     (next: FilterState) => {
-      setSearchParams(filtersToParams(next, searchParams), { replace: true });
+      setSearchParams((prev) => filtersToParams(next, prev), { replace: true });
     },
-    [searchParams, setSearchParams],
+    [setSearchParams],
   );
 
   const handleOpen = useCallback(
     (r: Resource) => {
       setSelected(r);
-      const next = new URLSearchParams(searchParams);
-      next.set("xem", r.slug);
-      setSearchParams(next, { replace: true });
+      setSearchParams(
+        (prev) => {
+          const next = new URLSearchParams(prev);
+          next.set("xem", r.slug);
+          return next;
+        },
+        { replace: true },
+      );
     },
-    [searchParams, setSearchParams],
+    [setSearchParams],
   );
 
   const handleCloseViewer = useCallback(
     (open: boolean) => {
       if (!open) {
         setSelected(null);
-        const next = new URLSearchParams(searchParams);
-        next.delete("xem");
-        setSearchParams(next, { replace: true });
+        setSearchParams(
+          (prev) => {
+            const next = new URLSearchParams(prev);
+            next.delete("xem");
+            return next;
+          },
+          { replace: true },
+        );
       }
     },
-    [searchParams, setSearchParams],
+    [setSearchParams],
   );
+
+  const handleExplore = useCallback(() => {
+    catalogRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, []);
 
   const handleToggleLike = useCallback((id: string) => toggleLike.mutate(id), [toggleLike]);
 
   const filtered = useMemo(() => applyFilters(resources, filters), [resources, filters]);
   const facets = useMemo(() => facetOptions(resources, filters), [resources, filters]);
 
-  // Cập nhật bản đang mở nếu likes_count thay đổi
   const activeResource = useMemo(
     () => (selected ? resources.find((r) => r.id === selected.id) ?? selected : null),
     [selected, resources],
   );
 
   return (
-    <div className="flex flex-col gap-5">
-      <FilterBar
-        filters={filters}
-        onChange={handleFiltersChange}
-        chapters={facets.chapters}
-        lessons={facets.lessons}
-        resultCount={filtered.length}
+    <div className="flex flex-col gap-5 sm:gap-6">
+      <PublicPortalHero
+        totalPublic={resources.length}
+        onExplore={handleExplore}
+        onOpenUpload={onOpenUpload}
       />
 
-      <ResourceGrid
-        resources={filtered}
-        loading={isLoading}
-        viewMode={filters.view}
-        likedIds={likedSet}
-        onOpen={handleOpen}
-        onToggleLike={handleToggleLike}
-        onBookmark={onBookmark}
-        onResetFilters={() => handleFiltersChange({ ...DEFAULT_FILTERS, sort: filters.sort, view: filters.view })}
-        onCreateFirst={onOpenUpload}
-      />
+      <div ref={catalogRef} id="kho-hoc-lieu" className="scroll-mt-20 flex flex-col gap-5">
+        <FilterBar
+          filters={filters}
+          onChange={handleFiltersChange}
+          chapters={facets.chapters}
+          lessons={facets.lessons}
+          resultCount={filtered.length}
+        />
+
+        <ResourceGrid
+          resources={filtered}
+          loading={isLoading}
+          viewMode={filters.view}
+          likedIds={likedSet}
+          onOpen={handleOpen}
+          onToggleLike={handleToggleLike}
+          onBookmark={onBookmark}
+          onResetFilters={() => handleFiltersChange({ ...DEFAULT_FILTERS, sort: filters.sort, view: filters.view })}
+          onCreateFirst={onOpenUpload}
+        />
+      </div>
 
       <ResourceViewerModal
         resource={activeResource}

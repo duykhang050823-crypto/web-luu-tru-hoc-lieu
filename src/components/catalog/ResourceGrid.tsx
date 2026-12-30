@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Plus, RotateCcw, SearchX } from "lucide-react";
+import { motion } from "framer-motion";
+import { Plus, RotateCcw, Sparkles } from "lucide-react";
 import { siteConfig } from "@/config/site";
 import type { Resource } from "@/types";
 import { Button } from "@/components/ui/button";
@@ -70,20 +71,25 @@ export function ResourceGrid({
 
   if (resources.length === 0) {
     return (
-      <Card className="flex flex-col items-center justify-center gap-3 px-6 py-16 text-center">
-        <div className="flex size-14 items-center justify-center rounded-2xl bg-primary-soft text-primary-soft-foreground">
-          <SearchX className="size-7" />
+      <Card className="relative overflow-hidden flex flex-col items-center justify-center gap-3.5 px-6 py-16 text-center">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-16 left-1/2 -translate-x-1/2 size-48 rounded-full bg-teal-300/20 dark:bg-teal-400/12 blur-3xl"
+        />
+        {/* Khối minh họa 3D đất nặn nổi */}
+        <div className="relative flex size-16 items-center justify-center rounded-2xl bg-gradient-to-br from-teal-400 to-teal-700 text-white clay-icon animate-float-mid">
+          <Sparkles className="size-8" />
         </div>
-        <h3 className="font-display text-lg font-bold text-foreground">{emptyTitle}</h3>
-        <p className="max-w-md text-sm text-muted-foreground">{emptyDescription}</p>
-        <div className="mt-2 flex flex-wrap items-center justify-center gap-2.5">
+        <h3 className="font-display text-lg sm:text-xl font-bold text-foreground">{emptyTitle}</h3>
+        <p className="max-w-md text-sm text-muted-foreground leading-relaxed">{emptyDescription}</p>
+        <div className="mt-2 flex flex-wrap items-center justify-center gap-3">
           {onResetFilters && (
-            <Button variant="outline" onClick={onResetFilters} className="rounded-full">
+            <Button variant="outline" onClick={onResetFilters} className="rounded-full px-5">
               <RotateCcw className="size-4" /> Đặt lại bộ lọc
             </Button>
           )}
           {onCreateFirst && (
-            <Button onClick={onCreateFirst} className="rounded-full">
+            <Button onClick={onCreateFirst} className="rounded-full px-5 font-bold">
               <Plus className="size-4" /> Đăng học liệu đầu tiên
             </Button>
           )}
@@ -106,17 +112,24 @@ export function ResourceGrid({
         }
       >
         {sliced.map((resource, idx) => (
-          <ResourceCard
+          <motion.div
             key={resource.id}
-            resource={resource}
-            viewMode={viewMode}
-            priority={idx < 4}
-            liked={likedIds.has(resource.id)}
-            onOpen={onOpen}
-            onToggleLike={onToggleLike}
-            onBookmark={onBookmark}
-            ownerActions={ownerActions}
-          />
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.24, delay: Math.min(idx, 10) * 0.028, ease: [0.22, 1, 0.36, 1] }}
+            className="h-full"
+          >
+            <ResourceCard
+              resource={resource}
+              viewMode={viewMode}
+              priority={idx < 4}
+              liked={likedIds.has(resource.id)}
+              onOpen={onOpen}
+              onToggleLike={onToggleLike}
+              onBookmark={onBookmark}
+              ownerActions={ownerActions}
+            />
+          </motion.div>
         ))}
       </div>
 
@@ -125,7 +138,7 @@ export function ResourceGrid({
           <Button
             variant="outline"
             size="lg"
-            className="rounded-full px-8"
+            className="rounded-full px-8 tabular-nums"
             onClick={() => setVisibleCount((n) => n + siteConfig.pageSize)}
           >
             Xem thêm ({remaining} học liệu nữa)

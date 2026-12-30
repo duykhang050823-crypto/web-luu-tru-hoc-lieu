@@ -37,7 +37,9 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     const apply = (mode: ThemeMode) => {
       const next = computeResolved(mode);
       setResolved(next);
-      document.documentElement.classList.toggle("dark", next === "dark");
+      const root = document.documentElement;
+      root.classList.toggle("dark", next === "dark");
+      root.setAttribute("data-theme", next);
     };
     apply(theme);
     try {

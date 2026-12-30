@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Link, NavLink, useNavigate } from "react-router-dom";
+import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
+import { motion } from "framer-motion";
 import {
   BookOpen,
   FolderHeart,
@@ -38,10 +39,13 @@ interface HeaderProps {
   onOpenUpload: () => void;
 }
 
+const NAV_SPRING = { type: "spring" as const, stiffness: 420, damping: 32 };
+
 export function Header({ onOpenAuth, onOpenUpload }: HeaderProps) {
   const { user, signOut } = useAuth();
   const { theme, resolved, setTheme } = useTheme();
   const navigate = useNavigate();
+  const location = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
   const avatarUrl = useResolvedUrl(user?.profile.avatar_url);
 
@@ -55,7 +59,7 @@ export function Header({ onOpenAuth, onOpenUpload }: HeaderProps) {
   const handleUploadClick = () => {
     setMobileOpen(false);
     if (!user) {
-      toast.info("Đăng nhập để tải lên và quản lý học liệu của bạn.");
+      toast.info("Đăng nhập bằng Gmail để tải lên và quản lý học liệu của bạn.");
       onOpenAuth("signin");
       return;
     }
@@ -69,7 +73,13 @@ export function Header({ onOpenAuth, onOpenUpload }: HeaderProps) {
   };
 
   const themeIcon =
-    theme === "system" ? <Monitor className="size-4" /> : resolved === "dark" ? <Moon className="size-4" /> : <Sun className="size-4" />;
+    theme === "system" ? (
+      <Monitor className="size-4" />
+    ) : resolved === "dark" ? (
+      <Moon className="size-4" />
+    ) : (
+      <Sun className="size-4" />
+    );
 
   const themeOptions: { value: ThemeMode; label: string; icon: typeof Sun }[] = [
     { value: "light", label: "Chế độ Sáng", icon: Sun },
@@ -78,10 +88,10 @@ export function Header({ onOpenAuth, onOpenUpload }: HeaderProps) {
   ];
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-white/60 dark:border-border/80 glass">
+    <header className="sticky top-0 z-40 w-full border-b surface-glass">
       <div className="mx-auto flex h-16 max-w-[1400px] items-center justify-between gap-2 sm:gap-3 px-3 sm:px-6">
         {/* Thương hiệu */}
-        <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
+        <div className="flex items-center gap-1.5 sm:gap-2.5 min-w-0">
           <Button
             variant="ghost"
             size="icon"
@@ -98,7 +108,7 @@ export function Header({ onOpenAuth, onOpenUpload }: HeaderProps) {
               alt={siteConfig.name}
               width={36}
               height={36}
-              className="size-8 sm:size-9 rounded-xl shrink-0 shadow-xs transition-transform group-hover:scale-105"
+              className="size-9 rounded-xl shrink-0 clay-icon transition-transform duration-200 group-hover:scale-105"
             />
             <div className="min-w-0">
               <div className="flex items-center gap-2">
@@ -107,7 +117,7 @@ export function Header({ onOpenAuth, onOpenUpload }: HeaderProps) {
                 </span>
                 <span
                   data-testid="scope-badge"
-                  className="hidden md:inline-flex items-center rounded-full border border-primary/25 bg-primary-soft px-2.5 py-0.5 text-[11px] font-bold text-primary-soft-foreground shrink-0"
+                  className="hidden lg:inline-flex items-center rounded-full border border-primary/25 bg-primary-soft px-2.5 py-0.5 text-[11px] font-bold text-primary-soft-foreground shrink-0 shadow-2xs"
                 >
                   {siteConfig.scopeBadge}
                 </span>
@@ -119,31 +129,42 @@ export function Header({ onOpenAuth, onOpenUpload }: HeaderProps) {
           </Link>
         </div>
 
-        {/* Điều hướng giữa */}
-        <nav aria-label="Điều hướng chính" className="hidden lg:flex items-center gap-1 rounded-full bg-white/70 dark:bg-card/80 p-1 border border-border/60 shadow-2xs">
-          {navItems.map((item) => (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              end={item.to === "/"}
-              className={({ isActive }) =>
-                cn(
-                  "inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-sm font-semibold transition-all",
+        {/* Điều hướng giữa với active pill trượt lò xo layoutId */}
+        <nav
+          aria-label="Điều hướng chính"
+          className="hidden lg:flex items-center gap-1 rounded-full bg-white/75 dark:bg-card/85 p-1 border border-border/70 shadow-xs"
+        >
+          {navItems.map((item) => {
+            const isActive = item.to === "/" ? location.pathname === "/" : location.pathname.startsWith(item.to);
+            return (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                end={item.to === "/"}
+                className={cn(
+                  "relative inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-sm font-semibold transition-colors",
                   isActive
-                    ? "bg-primary-soft text-primary-soft-foreground shadow-2xs"
-                    : "text-muted-foreground hover:text-foreground hover:bg-muted/70",
-                )
-              }
-            >
-              <item.icon className="size-4" />
-              <span>{item.label}</span>
-            </NavLink>
-          ))}
+                    ? "text-primary-soft-foreground"
+                    : "text-muted-foreground hover:text-foreground",
+                )}
+              >
+                {isActive && (
+                  <motion.span
+                    layoutId="main-nav-pill"
+                    transition={NAV_SPRING}
+                    className="absolute inset-0 rounded-full bg-primary-soft border border-primary/20 shadow-xs"
+                    aria-hidden="true"
+                  />
+                )}
+                <item.icon className="relative z-10 size-4" />
+                <span className="relative z-10">{item.label}</span>
+              </NavLink>
+            );
+          })}
         </nav>
 
         {/* Cụm hành động phải */}
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-          {/* Chuyển theme Sáng / Tối / Hệ thống */}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="outline" size="icon" aria-label="Đổi giao diện Sáng hoặc Tối" title="Đổi giao diện Sáng / Tối">
@@ -165,24 +186,22 @@ export function Header({ onOpenAuth, onOpenUpload }: HeaderProps) {
             </DropdownMenuContent>
           </DropdownMenu>
 
-          {/* Nút Đăng học liệu */}
           <Button
             onClick={handleUploadClick}
             aria-label="Đăng học liệu mới"
-            className="rounded-full size-10 p-0 sm:w-auto sm:px-4"
+            className="rounded-full size-11 p-0 sm:h-10 sm:w-auto sm:px-4"
           >
             <Plus className="size-4" />
             <span className="hidden sm:inline">Đăng học liệu</span>
           </Button>
 
-          {/* Tài khoản */}
           {user ? (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <button
                   type="button"
                   aria-label="Menu tài khoản cá nhân"
-                  className="flex items-center gap-2 rounded-full border border-border bg-card p-1 pr-2.5 shadow-2xs hover:bg-accent/50 transition-colors cursor-pointer"
+                  className="flex items-center gap-2 rounded-full border border-border bg-card p-1 sm:pr-2.5 shadow-xs hover:bg-accent/50 transition-colors cursor-pointer min-h-[44px] sm:min-h-0"
                 >
                   <Avatar className="size-8">
                     {avatarUrl ? <AvatarImage src={avatarUrl} alt={user.profile.full_name} /> : null}
@@ -206,7 +225,7 @@ export function Header({ onOpenAuth, onOpenUpload }: HeaderProps) {
                   <FolderHeart className="size-4" /> Bộ sưu tập đã lưu
                 </DropdownMenuItem>
                 <DropdownMenuItem onClick={() => navigate("/ho-so")}>
-                  <User className="size-4" /> Hồ sơ & Thống kê
+                  <User className="size-4" /> Hồ sơ &amp; Thống kê
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem onClick={handleSignOut} className="text-destructive focus:text-destructive">
@@ -218,7 +237,7 @@ export function Header({ onOpenAuth, onOpenUpload }: HeaderProps) {
             <Button
               variant="outline"
               aria-label="Đăng nhập"
-              className="rounded-full size-10 p-0 sm:w-auto sm:px-4"
+              className="rounded-full size-11 p-0 sm:h-10 sm:w-auto sm:px-4"
               onClick={() => onOpenAuth("signin")}
             >
               <LogIn className="size-4" />
@@ -246,7 +265,7 @@ export function Header({ onOpenAuth, onOpenUpload }: HeaderProps) {
                 onClick={() => setMobileOpen(false)}
                 className={({ isActive }) =>
                   cn(
-                    "flex items-center gap-3 rounded-xl px-3.5 py-3 text-sm font-semibold transition-colors",
+                    "flex min-h-[44px] items-center gap-3 rounded-xl px-3.5 py-3 text-sm font-semibold transition-colors",
                     isActive ? "bg-primary-soft text-primary-soft-foreground" : "text-foreground hover:bg-muted",
                   )
                 }
@@ -261,13 +280,13 @@ export function Header({ onOpenAuth, onOpenUpload }: HeaderProps) {
                 onClick={() => setMobileOpen(false)}
                 className={({ isActive }) =>
                   cn(
-                    "flex items-center gap-3 rounded-xl px-3.5 py-3 text-sm font-semibold transition-colors",
+                    "flex min-h-[44px] items-center gap-3 rounded-xl px-3.5 py-3 text-sm font-semibold transition-colors",
                     isActive ? "bg-primary-soft text-primary-soft-foreground" : "text-foreground hover:bg-muted",
                   )
                 }
               >
                 <User className="size-4" />
-                Hồ sơ & Thống kê
+                Hồ sơ &amp; Thống kê
               </NavLink>
             )}
           </div>

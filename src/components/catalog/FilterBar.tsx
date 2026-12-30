@@ -115,7 +115,7 @@ export function FilterBar({ filters, onChange, chapters, lessons, resultCount }:
   return (
     <section
       aria-label="Tìm kiếm và bộ lọc học liệu Tiểu học"
-      className="flex flex-col gap-3 rounded-2xl border border-white/75 dark:border-border bg-white/70 dark:bg-card/75 p-3.5 sm:p-4 shadow-card backdrop-blur-md"
+      className="flex flex-col gap-3 rounded-2xl border p-3.5 sm:p-4 surface-glass"
     >
       {/* Nhãn nhận diện phạm vi trên màn hình nhỏ (desktop đã hiện trên Header) */}
       <div className="flex items-center justify-between gap-2 md:hidden">
@@ -354,7 +354,7 @@ export function FilterBar({ filters, onChange, chapters, lessons, resultCount }:
 
         {/* Bộ đếm & Xóa bộ lọc */}
         <div className="flex items-center gap-2.5 ml-auto">
-          <span className="text-xs sm:text-sm font-medium text-muted-foreground" data-testid="result-count">
+          <span className="text-xs sm:text-sm font-medium text-muted-foreground tabular-nums" data-testid="result-count">
             Kết quả tìm kiếm: <strong className="font-bold text-foreground">{resultCount}</strong>
           </span>
           {active && (

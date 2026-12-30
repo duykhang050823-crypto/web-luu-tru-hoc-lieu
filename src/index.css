@@ -1,32 +1,37 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
-@custom-variant dark (&:is(.dark *));
+@custom-variant dark (&:is(.dark *, [data-theme="dark"] *));
 
 /* ===================================================================
-   DESIGN TOKENS – Kho Học Liệu Số
-   Pass 1 (design plan):
-   - mint      #E6F7F1  nền gradient trái
-   - lavender  #F1ECFB  nền gradient phải
-   - teal-ink  #0F766E  màu chủ đạo (CTA, tab active, focus ring)
-   - amber     #FBBF24  màu nhấn cho “Chạy ngay / Trình chiếu”
-   - slate-ink #0F172A  chữ chính · #475569 chữ phụ (AA 7:1 trên nền trắng)
-   - card      #FFFFFF  thẻ nội dung sắc nét, rounded-2xl
+   DESIGN TOKENS – Kho Học Liệu Số Tiểu Học (3D Tactile EdTech System)
+   Hệ lưới 4px/8px · Font tiếng Việt Be Vietnam Pro + Plus Jakarta Sans
+   Chuẩn tương phản WCAG AA trên cả Chế độ Sáng và Chế độ Tối
    =================================================================== */
-:root {
+:root,
+[data-theme="light"] {
   --radius: 0.875rem;
 
-  --background: #f5fbf9;
+  /* Tầng 0: Nền mesh gradient pastel có chiều sâu (mint – trắng ngà sứ – oải hương) */
+  --background: #f6faf8;
   --foreground: #0f172a;
-  --page-gradient: linear-gradient(135deg, #e3f6ef 0%, #eef5fb 48%, #efe9fb 100%);
+  --page-mesh:
+    radial-gradient(60rem 44rem at 6% -4%, rgb(167 243 208 / 0.52), transparent 62%),
+    radial-gradient(56rem 40rem at 96% 2%, rgb(221 214 254 / 0.56), transparent 60%),
+    radial-gradient(48rem 34rem at 52% 48%, rgb(255 251 235 / 0.65), transparent 68%),
+    linear-gradient(155deg, #e7f8f1 0%, #fafbf8 46%, #f0ebfe 100%);
+  --dot-pattern: radial-gradient(rgb(15 118 110 / 0.085) 1px, transparent 1px);
 
+  /* Tầng 1 & 2: Bề mặt thẻ & kính mờ */
   --card: #ffffff;
   --card-foreground: #0f172a;
   --popover: #ffffff;
   --popover-foreground: #0f172a;
 
+  /* Bảng màu chủ đạo Tiểu học tinh tế */
   --primary: #0f766e;
-  --primary-hover: #0b5f58;
+  --primary-hover: #0d9488;
+  --primary-bevel: #094d47;
   --primary-foreground: #ffffff;
   --primary-soft: #ccfbf1;
   --primary-soft-foreground: #115e59;
@@ -34,12 +39,16 @@
   --secondary: #f1f5f9;
   --secondary-foreground: #0f172a;
 
-  --amber: #fbbf24;
-  --amber-hover: #f59e0b;
+  --amber: #f59e0b;
+  --amber-hover: #fbbf24;
+  --amber-bevel: #b45309;
   --amber-foreground: #451a03;
   --amber-soft: #fef3c7;
 
-  --muted: #f1f5f9;
+  --coral: #f43f5e;
+  --coral-soft: #ffe4e6;
+
+  --muted: #eef3f6;
   --muted-foreground: #475569;
 
   --accent: #ecfdf5;
@@ -48,55 +57,100 @@
   --destructive: #dc2626;
   --destructive-foreground: #ffffff;
 
-  --border: #e2e8f0;
-  --input: #d7dee8;
+  --border: #dce5ec;
+  --input: #cfdbe5;
   --ring: #0f766e;
 
-  --glass: rgb(255 255 255 / 0.78);
-  --card-shadow: 0 1px 2px rgb(15 23 42 / 0.04), 0 4px 14px -6px rgb(15 23 42 / 0.10);
-  --card-shadow-hover: 0 2px 4px rgb(15 23 42 / 0.05), 0 18px 36px -14px rgb(15 118 110 / 0.28);
+  /* Hệ thống bề mặt 3D xúc giác */
+  --glass-bg: rgb(255 255 255 / 0.78);
+  --glass-border: rgb(255 255 255 / 0.88);
+  --glass-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.95),
+    0 4px 16px -4px rgb(15 23 42 / 0.06),
+    0 12px 32px -12px rgb(15 118 110 / 0.12);
+
+  --card-shadow:
+    0 2px 4px rgb(15 23 42 / 0.045),
+    0 12px 26px -8px rgb(15 118 110 / 0.11),
+    inset 0 1px 0 rgb(255 255 255 / 0.95),
+    inset 0 -2px 0 rgb(15 23 42 / 0.045);
+
+  --card-shadow-hover:
+    0 4px 8px rgb(15 23 42 / 0.06),
+    0 22px 42px -12px rgb(15 118 110 / 0.22),
+    inset 0 1px 0 rgb(255 255 255 / 0.98),
+    inset 0 -2px 0 rgb(15 118 110 / 0.12);
+
+  --glare-color: rgb(255 255 255 / 0.42);
 }
 
-.dark {
-  --background: #0a1214;
-  --foreground: #e6eef0;
-  --page-gradient: linear-gradient(135deg, #071a1a 0%, #0b1422 50%, #151129 100%);
+.dark,
+[data-theme="dark"] {
+  --background: #0b1220;
+  --foreground: #f1f5f9;
+  --page-mesh:
+    radial-gradient(56rem 42rem at 8% -4%, rgb(13 148 136 / 0.20), transparent 62%),
+    radial-gradient(52rem 38rem at 94% 4%, rgb(99 102 241 / 0.18), transparent 60%),
+    radial-gradient(40rem 30rem at 50% 60%, rgb(15 118 110 / 0.10), transparent 70%),
+    linear-gradient(155deg, #09101d 0%, #0d1627 50%, #12182d 100%);
+  --dot-pattern: radial-gradient(rgb(45 212 191 / 0.09) 1px, transparent 1px);
 
-  --card: #111c20;
-  --card-foreground: #e6eef0;
-  --popover: #13201f;
-  --popover-foreground: #e6eef0;
+  --card: #111c2d;
+  --card-foreground: #f1f5f9;
+  --popover: #142236;
+  --popover-foreground: #f1f5f9;
 
   --primary: #2dd4bf;
   --primary-hover: #5eead4;
+  --primary-bevel: #0f766e;
   --primary-foreground: #042f2e;
   --primary-soft: #134e4a;
   --primary-soft-foreground: #99f6e4;
 
-  --secondary: #1b2a2e;
-  --secondary-foreground: #e6eef0;
+  --secondary: #1b2a41;
+  --secondary-foreground: #f1f5f9;
 
   --amber: #fbbf24;
   --amber-hover: #fcd34d;
+  --amber-bevel: #b45309;
   --amber-foreground: #451a03;
   --amber-soft: #422006;
 
-  --muted: #172427;
-  --muted-foreground: #a3b4b8;
+  --coral: #fb7185;
+  --coral-soft: #4c0519;
 
-  --accent: #16302d;
+  --muted: #162337;
+  --muted-foreground: #9fb0c6;
+
+  --accent: #14323b;
   --accent-foreground: #99f6e4;
 
   --destructive: #f87171;
   --destructive-foreground: #1f0707;
 
-  --border: #23353a;
-  --input: #2c4247;
+  --border: rgb(255 255 255 / 0.12);
+  --input: rgb(255 255 255 / 0.16);
   --ring: #2dd4bf;
 
-  --glass: rgb(10 18 20 / 0.72);
-  --card-shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 4px 14px -6px rgb(0 0 0 / 0.5);
-  --card-shadow-hover: 0 2px 4px rgb(0 0 0 / 0.3), 0 18px 36px -14px rgb(45 212 191 / 0.25);
+  --glass-bg: rgb(11 18 32 / 0.78);
+  --glass-border: rgb(255 255 255 / 0.12);
+  --glass-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.12),
+    0 8px 24px -6px rgb(0 0 0 / 0.55);
+
+  --card-shadow:
+    0 2px 6px rgb(0 0 0 / 0.35),
+    0 14px 28px -8px rgb(0 0 0 / 0.52),
+    inset 0 1px 0 rgb(255 255 255 / 0.12),
+    inset 0 -2px 0 rgb(0 0 0 / 0.35);
+
+  --card-shadow-hover:
+    0 4px 10px rgb(0 0 0 / 0.42),
+    0 22px 44px -12px rgb(45 212 191 / 0.22),
+    inset 0 1px 0 rgb(255 255 255 / 0.20),
+    inset 0 -2px 0 rgb(45 212 191 / 0.18);
+
+  --glare-color: rgb(45 212 191 / 0.14);
 }
 
 @theme inline {
@@ -120,6 +174,8 @@
   --color-amber-hover: var(--amber-hover);
   --color-amber-foreground: var(--amber-foreground);
   --color-amber-soft: var(--amber-soft);
+  --color-coral: var(--coral);
+  --color-coral-soft: var(--coral-soft);
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
   --color-accent: var(--accent);
@@ -129,7 +185,6 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
-  --color-glass: var(--glass);
 
   --radius-sm: calc(var(--radius) - 6px);
   --radius-md: calc(var(--radius) - 4px);
@@ -142,18 +197,42 @@
 
   --animate-heart-pop: heart-pop 420ms cubic-bezier(0.34, 1.56, 0.64, 1);
   --animate-fade-up: fade-up 360ms ease-out both;
+  --animate-float-slow: float-slow 5.5s ease-in-out infinite;
+  --animate-float-mid: float-mid 4.2s ease-in-out infinite;
+  --animate-sparkle: sparkle-burst 520ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 @keyframes heart-pop {
   0% { transform: scale(1); }
-  35% { transform: scale(1.35); }
-  70% { transform: scale(0.92); }
+  35% { transform: scale(1.38); }
+  68% { transform: scale(0.90); }
   100% { transform: scale(1); }
 }
 
 @keyframes fade-up {
-  from { opacity: 0; transform: translateY(6px); }
+  from { opacity: 0; transform: translateY(8px); }
   to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes float-slow {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-9px) rotate(2deg); }
+}
+
+@keyframes float-mid {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-6px) rotate(-3deg); }
+}
+
+@keyframes sparkle-burst {
+  0% { opacity: 1; transform: scale(0.35); }
+  65% { opacity: 0.9; transform: scale(1.25); }
+  100% { opacity: 0; transform: scale(1.55); }
+}
+
+@keyframes sheen-sweep {
+  0% { transform: translateX(-140%) skewX(-20deg); }
+  100% { transform: translateX(260%) skewX(-20deg); }
 }
 
 @layer base {
@@ -166,17 +245,18 @@
   }
   body {
     @apply bg-background text-foreground font-sans antialiased;
-    background-image: var(--page-gradient);
+    background-image: var(--dot-pattern), var(--page-mesh);
+    background-size: 22px 22px, cover;
     background-attachment: fixed;
     min-height: 100dvh;
-    /* Line-height đủ rộng để dấu tiếng Việt (ằ, ẫ, ỡ…) không bị cắt */
+    /* Đủ thoáng để dấu tiếng Việt (ằ, ẫ, ỡ, ệ…) luôn sắc nét */
     line-height: 1.55;
     overflow-x: hidden;
   }
   h1, h2, h3, h4 {
     font-family: var(--font-display);
     line-height: 1.35;
-    letter-spacing: -0.01em;
+    letter-spacing: -0.015em;
   }
   :focus-visible {
     outline: 2px solid var(--ring);
@@ -186,18 +266,127 @@
     background: var(--primary-soft);
     color: var(--primary-soft-foreground);
   }
-  /* Ẩn icon tìm kiếm mặc định */
-  input[type="search"]::-webkit-search-cancel-button { -webkit-appearance: none; }
+  input[type="search"]::-webkit-search-cancel-button {
+    -webkit-appearance: none;
+  }
 }
 
 @layer utilities {
-  .glass {
-    background: var(--glass);
-    -webkit-backdrop-filter: saturate(160%) blur(14px);
-    backdrop-filter: saturate(160%) blur(14px);
+  /* Tầng 1: Kính mờ cao cấp — CHỈ dùng cho Header, FilterBar và Modal */
+  .glass,
+  .surface-glass {
+    background: var(--glass-bg);
+    border-color: var(--glass-border);
+    box-shadow: var(--glass-shadow);
+    -webkit-backdrop-filter: saturate(165%) blur(20px);
+    backdrop-filter: saturate(165%) blur(20px);
   }
-  .text-balance { text-wrap: balance; }
-  .scrollbar-thin { scrollbar-width: thin; }
+
+  /* Tầng 2: Thẻ nổi 3D xúc giác (KHÔNG dùng backdrop-filter để cuộn mượt 60fps) */
+  .card-3d {
+    background: var(--card);
+    box-shadow: var(--card-shadow);
+  }
+
+  /* Nghiêng 3D theo con trỏ chuột (chỉ bật trên thiết bị có chuột tinh tế) */
+  .card-tilt {
+    position: relative;
+    transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 220ms ease;
+    transform: perspective(1000px) rotateX(0deg) rotateY(0deg) translateY(0px);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .card-tilt:hover {
+      will-change: transform;
+      transform: perspective(1000px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(-5px);
+      box-shadow: var(--card-shadow-hover);
+    }
+    .card-tilt .card-tilt-glare {
+      opacity: 0;
+      transition: opacity 220ms ease;
+      background: radial-gradient(
+        260px circle at var(--mx, 50%) var(--my, 30%),
+        var(--glare-color),
+        transparent 68%
+      );
+    }
+    .card-tilt:hover .card-tilt-glare {
+      opacity: 1;
+    }
+  }
+
+  /* Nút bấm 3D xúc giác có gờ nổi + ánh sáng lướt + lún 1px khi nhấn */
+  .btn-3d-primary {
+    position: relative;
+    overflow: hidden;
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.38),
+      0 3px 0 var(--primary-bevel),
+      0 8px 18px -6px rgb(15 118 110 / 0.45);
+  }
+  .btn-3d-primary:active:not(:disabled) {
+    transform: translateY(1.5px) scale(0.985);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.25),
+      0 1px 0 var(--primary-bevel),
+      0 3px 8px -4px rgb(15 118 110 / 0.4);
+  }
+
+  .btn-3d-amber {
+    position: relative;
+    overflow: hidden;
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.55),
+      0 3px 0 var(--amber-bevel),
+      0 8px 18px -6px rgb(245 158 11 / 0.42);
+  }
+  .btn-3d-amber:active:not(:disabled) {
+    transform: translateY(1.5px) scale(0.985);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.35),
+      0 1px 0 var(--amber-bevel),
+      0 3px 8px -4px rgb(245 158 11 / 0.35);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .btn-3d-primary::after,
+    .btn-3d-amber::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      width: 45%;
+      background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.32), transparent);
+      transform: translateX(-160%) skewX(-20deg);
+      pointer-events: none;
+    }
+    .btn-3d-primary:hover::after,
+    .btn-3d-amber:hover::after {
+      animation: sheen-sweep 700ms ease-out;
+    }
+  }
+
+  /* Khối biểu tượng đất nặn 3D (Clay squircle) cho thẻ thống kê & Empty State */
+  .clay-icon {
+    box-shadow:
+      inset 0 2px 3px rgb(255 255 255 / 0.55),
+      inset 0 -3px 5px rgb(15 23 42 / 0.18),
+      0 10px 20px -6px rgb(15 23 42 / 0.24);
+  }
+
+  /* Badge 6 loại học liệu có viền sáng mặt trên & độ nổi 3D */
+  .badge-3d {
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.38),
+      inset 0 -1.5px 0 rgb(0 0 0 / 0.18),
+      0 4px 10px -2px rgb(15 23 42 / 0.28);
+  }
+
+  .text-balance {
+    text-wrap: balance;
+  }
+  .scrollbar-thin {
+    scrollbar-width: thin;
+  }
   .checkerboard {
     background-image:
       linear-gradient(45deg, rgb(148 163 184 / 0.18) 25%, transparent 25%),
@@ -209,12 +398,18 @@
   }
 }
 
-/* Tôn trọng người dùng giảm chuyển động */
+/* Tôn trọng tuyệt đối người dùng giảm chuyển động */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+  .card-tilt:hover {
+    transform: none !important;
+  }
+  .card-tilt-glare {
+    display: none !important;
   }
 }
