@@ -31,8 +31,8 @@ export function DemoBanner() {
           <p className="truncate sm:whitespace-normal">
             <strong>Chế độ Demo cục bộ:</strong> Học liệu tải lên &amp; bộ sưu tập được lưu an toàn trong{" "}
             <code className="rounded bg-white/60 dark:bg-black/25 px-1 py-0.5 font-mono text-[11px]">IndexedDB</code> trình duyệt.{" "}
-            <Link to="/huong-dan#supabase" className="underline font-semibold hover:opacity-80">
-              Xem cách kết nối Supabase thật →
+            <Link to="/huong-dan" className="underline font-semibold hover:opacity-80">
+              Xem hướng dẫn sử dụng →
             </Link>
           </p>
         </div>

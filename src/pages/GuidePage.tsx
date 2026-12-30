@@ -1,14 +1,7 @@
 import { Link } from "react-router-dom";
-import {
-  CheckCircle2,
-  Database,
-  Keyboard,
-  ShieldCheck,
-  Sparkles,
-} from "lucide-react";
+import { CheckCircle2, Keyboard, Sparkles } from "lucide-react";
 import { RESOURCE_TYPES } from "@/lib/resource-types";
 import { siteConfig } from "@/config/site";
-import { isDemoMode } from "@/repositories";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { BrandLogo, FacebookIcon } from "@/components/ui/brand-icons";
@@ -126,66 +119,25 @@ export function GuidePage() {
         </div>
       </Card>
 
-      {/* 2 & 3: Chia 2 cột cân đối trên Desktop để tận dụng bề ngang rộng gọn gàng */}
-      <div className="grid grid-cols-1 gap-5 sm:gap-6 lg:grid-cols-[0.95fr_1.25fr] items-start">
-        {/* Phím tắt lớp học */}
-        <Card className="p-5 sm:p-6 lg:p-7 h-full">
-          <h2 className="flex items-center gap-2 font-display text-lg sm:text-xl font-bold mb-4">
-            <Keyboard className="size-5 text-primary" /> 2. Phím tắt trình chiếu trên lớp
-          </h2>
-          <div className="flex flex-col gap-2.5">
-            {shortcuts.map((s) => (
-              <div key={s.key} className="flex items-center gap-3 rounded-xl border border-border/60 bg-muted/40 px-3.5 py-3">
-                <kbd className="min-w-16 rounded-lg border border-border bg-card px-2.5 py-1 text-center font-mono text-xs font-bold text-foreground shadow-2xs shrink-0">
-                  {s.key}
-                </kbd>
-                <span className="text-xs sm:text-sm text-foreground/90 leading-snug">{s.desc}</span>
-              </div>
-            ))}
-          </div>
-        </Card>
-
-        {/* Kết nối Supabase thật */}
-        <Card id="supabase" className="p-5 sm:p-6 lg:p-7 border-[#00B0F0]/30 h-full">
-          <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
-            <h2 className="flex items-center gap-2 font-display text-lg sm:text-xl font-bold">
-              <Database className="size-5 text-primary" /> 3. Kết nối Supabase thật &amp; Triển khai Vercel
-            </h2>
-            <Badge variant={isDemoMode ? "amber" : "soft"}>
-              {isDemoMode ? "Đang chạy: Demo cục bộ (IndexedDB)" : "Đang kết nối: Supabase Production"}
-            </Badge>
-          </div>
-
-          <ol className="flex flex-col gap-3 text-sm text-foreground/90 leading-relaxed list-decimal pl-5">
-            <li>
-              Tạo dự án miễn phí tại <strong>supabase.com</strong>, mở <strong>SQL Editor</strong> và dán toàn bộ nội dung file{" "}
-              <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-xs">supabase/schema.sql</code> rồi bấm <strong>Run</strong> (tự tạo đủ 5 bảng, chỉ mục, RLS bảo mật và 2 bucket Storage).
-            </li>
-            <li>
-              Vào <strong>Project Settings → API</strong>, sao chép <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-xs">Project URL</code> và{" "}
-              <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-xs">anon public key</code>.
-            </li>
-            <li>
-              Tạo file <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-xs">.env</code> từ{" "}
-              <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-xs">.env.example</code> và điền{" "}
-              <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-xs">VITE_SUPABASE_URL</code> +{" "}
-              <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-xs">VITE_SUPABASE_ANON_KEY</code>. Hệ thống sẽ tự chuyển sang chế độ Production.
-            </li>
-            <li>
-              Xem hướng dẫn chi tiết từng bước (kèm cấu hình đăng nhập Gmail &amp; Mật khẩu, deploy Vercel) trong file{" "}
-              <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-xs">HUONG_DAN_KET_NOI_SUPABASE.md</code> ở thư mục gốc dự án.
-            </li>
-          </ol>
-
-          <div className="mt-4 flex items-start gap-2.5 rounded-xl bg-accent/70 p-3.5 text-xs sm:text-[13px] text-accent-foreground">
-            <ShieldCheck className="size-4 shrink-0 mt-0.5 text-primary" />
-            <span>
-              <strong>Bảo mật Row-Level Security (RLS):</strong> Mọi học liệu đánh dấu <em>Riêng tư</em> và toàn bộ{" "}
-              <em>Bộ sưu tập cá nhân</em> đều được bảo vệ ngay tại tầng cơ sở dữ liệu Postgres — chỉ chủ sở hữu mới truy cập được.
-            </span>
-          </div>
-        </Card>
-      </div>
+      {/* 2. Phím tắt trình chiếu trên lớp — Lưới 3 cột cân đối toàn container */}
+      <Card className="p-5 sm:p-6 lg:p-7">
+        <h2 className="flex items-center gap-2 font-display text-lg sm:text-xl font-bold mb-4">
+          <Keyboard className="size-5 text-primary" /> 2. Phím tắt trình chiếu trên lớp
+        </h2>
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
+          {shortcuts.map((s) => (
+            <div
+              key={s.key}
+              className="flex items-center gap-3 rounded-xl border border-border/70 bg-muted/40 px-3.5 py-3 chip-3d"
+            >
+              <kbd className="min-w-16 rounded-lg border border-border bg-card px-2.5 py-1 text-center font-mono text-xs font-bold text-foreground shadow-2xs shrink-0">
+                {s.key}
+              </kbd>
+              <span className="text-xs sm:text-sm text-foreground/90 leading-snug">{s.desc}</span>
+            </div>
+          ))}
+        </div>
+      </Card>
     </div>
   );
 }
