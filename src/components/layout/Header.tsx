@@ -22,6 +22,7 @@ import { useResolvedUrl } from "@/hooks/useResolvedUrl";
 import { initials } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+import { BrandLogo, FacebookIcon } from "@/components/ui/brand-icons";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -89,7 +90,7 @@ export function Header({ onOpenAuth, onOpenUpload }: HeaderProps) {
 
   return (
     <header className="sticky top-0 z-40 w-full border-b surface-glass">
-      <div className="mx-auto flex h-16 max-w-[1400px] items-center justify-between gap-2 sm:gap-3 px-3 sm:px-6">
+      <div className="mx-auto flex h-16 max-w-[1400px] items-center justify-between gap-1.5 sm:gap-3 px-2.5 sm:px-6">
         {/* Thương hiệu */}
         <div className="flex items-center gap-1.5 sm:gap-2.5 min-w-0">
           <Button
@@ -103,26 +104,31 @@ export function Header({ onOpenAuth, onOpenUpload }: HeaderProps) {
           </Button>
 
           <Link to="/" className="flex items-center gap-2 sm:gap-2.5 min-w-0 group">
-            <img
-              src={siteConfig.logoSrc}
-              alt={siteConfig.name}
-              width={36}
-              height={36}
-              className="size-9 rounded-xl shrink-0 clay-icon transition-transform duration-200 group-hover:scale-105"
+            <BrandLogo
+              size="sm"
+              className="transition-transform duration-200 group-hover:scale-105"
             />
             <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <span className="block truncate font-display text-[14px] sm:text-base xl:text-lg font-extrabold tracking-tight text-foreground">
+                <span className="hidden sm:block truncate font-display text-base xl:text-[17px] font-extrabold tracking-tight text-foreground">
                   {siteConfig.name}
+                </span>
+                <span className="sm:hidden flex flex-col leading-[1.15]">
+                  <span className="font-display text-[13.5px] font-extrabold tracking-tight text-foreground whitespace-nowrap">
+                    Thầy Khang
+                  </span>
+                  <span className="font-display text-[11px] font-bold text-primary whitespace-nowrap">
+                    Tiểu Học
+                  </span>
                 </span>
                 <span
                   data-testid="scope-badge"
-                  className="hidden lg:inline-flex items-center rounded-full border border-primary/25 bg-primary-soft px-2.5 py-0.5 text-[11px] font-bold text-primary-soft-foreground shrink-0 shadow-2xs"
+                  className="hidden xl:inline-flex items-center rounded-full border border-[#00B0F0]/35 bg-primary-soft px-2.5 py-0.5 text-[11px] font-bold text-primary-soft-foreground shrink-0 shadow-2xs"
                 >
                   {siteConfig.scopeBadge}
                 </span>
               </div>
-              <span className="hidden xl:block truncate text-[11px] font-medium text-muted-foreground -mt-0.5">
+              <span className="hidden sm:block truncate text-[11px] font-medium text-muted-foreground -mt-0.5">
                 {siteConfig.tagline}
               </span>
             </div>
@@ -164,10 +170,29 @@ export function Header({ onOpenAuth, onOpenUpload }: HeaderProps) {
         </nav>
 
         {/* Cụm hành động phải */}
-        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <div className="flex items-center gap-1 sm:gap-2 shrink-0">
+          <a
+            href={siteConfig.fanpageUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-testid="header-fanpage-link"
+            aria-label="Theo dõi Fanpage Facebook Thầy Khang Tiểu Học"
+            title="Theo dõi Fanpage Thầy Khang Tiểu Học"
+            className="inline-flex items-center justify-center gap-1.5 rounded-full border border-border bg-card text-foreground shadow-2xs transition-[transform,background-color,border-color,color] duration-150 hover:border-[#00B0F0]/60 hover:bg-accent hover:text-primary active:scale-[0.98] size-11 sm:h-10 sm:w-auto sm:px-3.5 text-sm font-semibold focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+          >
+            <FacebookIcon className="size-4 text-[#1877F2] dark:text-[#38BDF8]" />
+            <span className="hidden sm:inline">Fanpage</span>
+          </a>
+
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="outline" size="icon" aria-label="Đổi giao diện Sáng hoặc Tối" title="Đổi giao diện Sáng / Tối">
+              <Button
+                variant="outline"
+                size="icon"
+                className="hidden sm:inline-flex"
+                aria-label="Đổi giao diện Sáng hoặc Tối"
+                title="Đổi giao diện Sáng / Tối"
+              >
                 {themeIcon}
               </Button>
             </DropdownMenuTrigger>
@@ -251,8 +276,14 @@ export function Header({ onOpenAuth, onOpenUpload }: HeaderProps) {
       <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
         <SheetContent side="left" className="max-w-xs p-0">
           <SheetHeader>
-            <SheetTitle>{siteConfig.name}</SheetTitle>
-            <span className="inline-flex w-fit items-center rounded-full border border-primary/25 bg-primary-soft px-2.5 py-0.5 text-[11px] font-bold text-primary-soft-foreground">
+            <div className="flex items-center gap-3">
+              <BrandLogo size="sm" />
+              <div className="min-w-0">
+                <SheetTitle className="truncate text-base">{siteConfig.name}</SheetTitle>
+                <p className="text-[11px] font-medium text-muted-foreground truncate">{siteConfig.tagline}</p>
+              </div>
+            </div>
+            <span className="mt-1 inline-flex w-fit items-center rounded-full border border-[#00B0F0]/35 bg-primary-soft px-2.5 py-0.5 text-[11px] font-bold text-primary-soft-foreground">
               {siteConfig.scopeBadge}
             </span>
           </SheetHeader>
@@ -289,6 +320,39 @@ export function Header({ onOpenAuth, onOpenUpload }: HeaderProps) {
                 Hồ sơ &amp; Thống kê
               </NavLink>
             )}
+            <a
+              href={siteConfig.fanpageUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Theo dõi Fanpage Facebook Thầy Khang Tiểu Học"
+              onClick={() => setMobileOpen(false)}
+              className="mt-2 flex min-h-[44px] items-center gap-3 rounded-xl border border-[#00B0F0]/30 bg-primary-soft/60 px-3.5 py-3 text-sm font-semibold text-primary-soft-foreground hover:bg-primary-soft transition-colors"
+            >
+              <FacebookIcon className="size-4 text-[#1877F2] dark:text-[#38BDF8]" />
+              Fanpage Thầy Khang Tiểu Học
+            </a>
+
+            <div className="mt-3 border-t border-border pt-3">
+              <div className="px-1 pb-2 text-xs font-semibold text-muted-foreground">Giao diện hiển thị</div>
+              <div className="grid grid-cols-3 gap-1.5">
+                {themeOptions.map((opt) => (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    onClick={() => setTheme(opt.value)}
+                    className={cn(
+                      "flex min-h-[44px] flex-col items-center justify-center gap-1 rounded-xl border px-2 py-2 text-[11px] font-semibold transition-colors cursor-pointer",
+                      theme === opt.value
+                        ? "border-[#00B0F0]/60 bg-primary-soft text-primary-soft-foreground"
+                        : "border-border bg-card text-muted-foreground hover:text-foreground",
+                    )}
+                  >
+                    <opt.icon className="size-4" />
+                    <span>{opt.value === "light" ? "Sáng" : opt.value === "dark" ? "Tối" : "Hệ thống"}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
           </div>
         </SheetContent>
       </Sheet>

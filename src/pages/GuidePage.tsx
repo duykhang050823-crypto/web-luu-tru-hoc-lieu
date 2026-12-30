@@ -11,6 +11,7 @@ import { siteConfig } from "@/config/site";
 import { isDemoMode } from "@/repositories";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { BrandLogo, FacebookIcon } from "@/components/ui/brand-icons";
 import { Card } from "@/components/ui/card";
 
 export function GuidePage() {
@@ -24,21 +25,53 @@ export function GuidePage() {
 
   return (
     <div className="mx-auto max-w-4xl flex flex-col gap-6">
-      <div>
-        <div className="flex flex-wrap items-center gap-2 mb-2">
-          <Badge variant="soft">
-            <Sparkles className="size-3.5" /> Hướng dẫn sử dụng
-          </Badge>
-          <Badge variant="outline">{siteConfig.scopeBadge}</Badge>
+      <div className="flex flex-col sm:flex-row sm:items-center gap-4">
+        <BrandLogo size="lg" className="p-0.5" />
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-2 mb-1.5">
+            <Badge variant="soft">
+              <Sparkles className="size-3.5" /> Hướng dẫn sử dụng
+            </Badge>
+            <Badge variant="outline">{siteConfig.scopeBadge}</Badge>
+          </div>
+          <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-foreground">
+            Khai thác hiệu quả {siteConfig.name}
+          </h1>
+          <p className="mt-1.5 text-sm text-muted-foreground leading-relaxed">
+            Cổng học liệu chuyên biệt cho <strong>Cấp Tiểu học (Lớp 1–5) – Bộ sách Kết nối tri thức với cuộc sống</strong> ({siteConfig.tagline}), hỗ trợ song song{" "}
+            <strong>Kho công khai</strong> cho mọi giáo viên/phụ huynh và <strong>Không gian cá nhân</strong> để lưu bản nháp riêng tư cùng Bộ sưu tập bài dạy.
+          </p>
         </div>
-        <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-foreground">
-          Khai thác hiệu quả {siteConfig.name}
-        </h1>
-        <p className="mt-1.5 text-sm text-muted-foreground leading-relaxed">
-          Cổng học liệu chuyên biệt cho <strong>Cấp Tiểu học (Lớp 1–5) – Bộ sách Kết nối tri thức với cuộc sống</strong>, hỗ trợ song song{" "}
-          <strong>Kho công khai</strong> cho mọi giáo viên/phụ huynh và <strong>Không gian cá nhân</strong> để lưu bản nháp riêng tư cùng Bộ sưu tập bài dạy.
-        </p>
       </div>
+
+      {/* Thẻ kết nối cộng đồng Fanpage Facebook */}
+      <Card className="p-5 sm:p-6 border-[#00B0F0]/35">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-start sm:items-center gap-3.5 min-w-0">
+            <BrandLogo size="md" className="p-0.5" />
+            <div className="min-w-0">
+              <h2 className="font-display text-base sm:text-lg font-bold text-foreground">
+                Cộng đồng {siteConfig.fanpageName}
+              </h2>
+              <p className="mt-0.5 text-xs sm:text-sm text-muted-foreground leading-relaxed">
+                Theo dõi Fanpage để nhận phiếu bài tập, trò chơi lớp học và web app Tiểu học mới mỗi tuần hoặc nhắn góp ý đề xuất học liệu cần làm.
+              </p>
+            </div>
+          </div>
+          <Button asChild className="rounded-full px-5 font-bold shrink-0 self-start sm:self-center">
+            <a
+              href={siteConfig.fanpageUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-testid="guide-fanpage-link"
+              aria-label="Kết nối Fanpage Facebook Thầy Khang Tiểu Học"
+            >
+              <FacebookIcon className="size-4" />
+              Kết nối Fanpage Thầy Khang Tiểu Học
+            </a>
+          </Button>
+        </div>
+      </Card>
 
       {/* 6 định dạng học liệu */}
       <Card className="p-6">

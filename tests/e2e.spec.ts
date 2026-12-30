@@ -27,8 +27,13 @@ test.describe("Kho Học Liệu Số Tiểu Học (KNTTVCS) – Kiểm thử E2E
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/");
 
-    await expect(page).toHaveTitle(/Kho Học Liệu Số Tiểu Học/);
+    await expect(page).toHaveTitle(/Thầy Khang Tiểu Học/);
     await expect(page.getByTestId("scope-badge")).toHaveText("KNTT • Lớp 1–5");
+    await expect(page.getByTestId("header-fanpage-link")).toHaveAttribute(
+      "href",
+      "https://www.facebook.com/share/1FojoHLvVg/?mibextid=wwXIfr",
+    );
+    await expect(page.getByTestId("header-fanpage-link")).toHaveAttribute("target", "_blank");
 
     // KHÔNG còn 2 dropdown thừa: Tất cả cấp & Tất cả bộ sách
     await expect(page.getByRole("combobox", { name: "Lọc theo cấp học" })).toHaveCount(0);

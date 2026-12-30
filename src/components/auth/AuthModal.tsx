@@ -6,6 +6,7 @@ import { siteConfig } from "@/config/site";
 import { GMAIL_INVALID_MESSAGE, isValidGmail, normalizeGmail, translateAuthError } from "@/lib/auth";
 import { isDemoMode, repo } from "@/repositories";
 import { Button } from "@/components/ui/button";
+import { BrandLogo } from "@/components/ui/brand-icons";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input, Label } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/primitives";
@@ -166,7 +167,17 @@ export function AuthModal({ open, initialTab = "signin", onOpenChange }: AuthMod
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-md" data-testid="auth-modal">
         <DialogHeader>
-          <DialogTitle>{tab === "forgot" ? "Quên mật khẩu" : `Tài khoản ${siteConfig.name}`}</DialogTitle>
+          <div className="flex items-center gap-3.5 mb-1">
+            <BrandLogo size="md" className="p-0.5" />
+            <div className="min-w-0 text-left">
+              <DialogTitle className="leading-snug">
+                {tab === "forgot" ? "Quên mật khẩu" : `Tài khoản ${siteConfig.name}`}
+              </DialogTitle>
+              <p className="mt-0.5 text-xs font-medium text-muted-foreground">
+                {siteConfig.tagline} • {siteConfig.scopeBadge}
+              </p>
+            </div>
+          </div>
           <DialogDescription>
             {tab === "forgot"
               ? "Nhập địa chỉ Gmail đã đăng ký để nhận liên kết đặt lại mật khẩu mới."

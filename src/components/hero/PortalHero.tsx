@@ -1,6 +1,7 @@
 import { ArrowDown, BookOpenCheck, Download, Plus, Sparkles, Upload } from "lucide-react";
 import { siteConfig } from "@/config/site";
 import { Button } from "@/components/ui/button";
+import { FacebookIcon } from "@/components/ui/brand-icons";
 import { Hero3DCanvas } from "@/components/hero/Hero3DCanvas";
 
 interface PublicPortalHeroProps {
@@ -12,18 +13,18 @@ interface PublicPortalHeroProps {
 export function PublicPortalHero({ totalPublic, onExplore, onOpenUpload }: PublicPortalHeroProps) {
   return (
     <section
-      aria-label="Giới thiệu Kho Học Liệu Số Tiểu Học"
+      aria-label="Giới thiệu Kho Học Liệu Số Thầy Khang Tiểu Học"
       data-testid="public-portal-hero"
-      className="relative overflow-hidden rounded-3xl border border-white/80 dark:border-white/12 bg-card/90 dark:bg-card/85 p-5 sm:p-6 lg:px-8 lg:py-6 card-3d"
+      className="relative overflow-hidden rounded-3xl border border-border bg-card/95 dark:bg-card/90 p-5 sm:p-6 lg:px-8 lg:py-6 card-3d"
     >
-      {/* Điểm sáng pastel dịu trang trí góc */}
+      {/* Điểm sáng lam – xám nhạt dịu trang trí góc */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -left-20 -top-20 size-56 rounded-full bg-teal-300/20 dark:bg-teal-400/12 blur-3xl"
+        className="pointer-events-none absolute -left-20 -top-20 size-56 rounded-full bg-[#00B0F0]/16 dark:bg-[#00B0F0]/14 blur-3xl"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -bottom-24 right-1/3 size-56 rounded-full bg-amber-300/20 dark:bg-indigo-500/12 blur-3xl"
+        className="pointer-events-none absolute -bottom-24 right-1/3 size-56 rounded-full bg-[#D8D8D8]/45 dark:bg-slate-400/10 blur-3xl"
       />
 
       <div className="relative grid grid-cols-1 items-center gap-5 lg:grid-cols-[1.35fr_0.95fr] lg:gap-8">
@@ -53,7 +54,7 @@ export function PublicPortalHero({ totalPublic, onExplore, onOpenUpload }: Publi
             cho Lớp 1–5.
           </p>
 
-          <div className="mt-1 flex flex-wrap items-center gap-3">
+          <div className="mt-1 flex flex-wrap items-center gap-2.5 sm:gap-3">
             <Button onClick={onExplore} variant="amber" className="rounded-full px-5 font-bold">
               <ArrowDown className="size-4" />
               Khám phá ngay
@@ -62,13 +63,25 @@ export function PublicPortalHero({ totalPublic, onExplore, onOpenUpload }: Publi
               <Plus className="size-4" />
               Đăng học liệu
             </Button>
-            <div className="hidden sm:flex items-center gap-2 pl-1 text-xs font-semibold text-muted-foreground tabular-nums">
-              <span className="size-1.5 rounded-full bg-emerald-500" />
-              <span>
-                <strong className="text-foreground">{totalPublic}</strong> học liệu công khai ·{" "}
-                <strong className="text-foreground">6</strong> định dạng
-              </span>
-            </div>
+            <a
+              href={siteConfig.fanpageUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-testid="hero-fanpage-link"
+              aria-label="Theo dõi Fanpage Facebook Thầy Khang Tiểu Học nhận học liệu mới"
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-[#D8D8D8] dark:border-white/15 bg-white/75 dark:bg-white/5 px-4 py-2 text-xs sm:text-sm font-semibold text-foreground shadow-2xs backdrop-blur-md transition-[transform,background-color,border-color,color] duration-150 hover:border-[#00B0F0]/65 hover:bg-accent hover:text-primary active:scale-[0.98]"
+            >
+              <FacebookIcon className="size-4 text-[#1877F2] dark:text-[#38BDF8]" />
+              <span>Theo dõi Fanpage nhận học liệu mới</span>
+            </a>
+          </div>
+
+          <div className="flex items-center gap-2 text-xs font-semibold text-muted-foreground tabular-nums">
+            <span className="size-2 rounded-full bg-[#00B0F0] shadow-[0_0_8px_rgba(0,176,240,0.6)]" />
+            <span>
+              <strong className="text-foreground">{totalPublic}</strong> học liệu công khai ·{" "}
+              <strong className="text-foreground">6</strong> định dạng chuẩn KNTT
+            </span>
           </div>
         </div>
 
@@ -100,7 +113,7 @@ export function WorkspaceHeroBanner({
   return (
     <section
       aria-label="Không gian cá nhân"
-      className="relative overflow-hidden rounded-3xl border border-white/80 dark:border-white/12 bg-card/90 dark:bg-card/85 p-5 sm:p-6 card-3d"
+      className="relative overflow-hidden rounded-3xl border border-border bg-card/95 dark:bg-card/90 p-5 sm:p-6 card-3d"
     >
       <div className="grid grid-cols-1 items-center gap-4 lg:grid-cols-[1.45fr_0.75fr] lg:gap-6">
         <div className="flex flex-col gap-2.5 min-w-0">

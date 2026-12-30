@@ -3,14 +3,17 @@
  * Chuyên biệt: Cấp Tiểu học (Lớp 1–5) – Bộ sách Kết nối tri thức với cuộc sống.
  */
 export const siteConfig = {
-  name: "Kho Học Liệu Số Tiểu Học",
-  shortName: "KHLS Tiểu Học",
-  tagline: "Học liệu số Tiểu học • Kết nối tri thức với cuộc sống",
+  name: "Thầy Khang Tiểu Học",
+  shortName: "Thầy Khang Tiểu Học",
+  tagline: "Học liệu • Trò chơi • Công nghệ",
   scopeBadge: "KNTT • Lớp 1–5",
   description:
-    "Web App mô phỏng, Trò chơi, Tranh ảnh, KHBD và Phiếu học tập cho học sinh & giáo viên Tiểu học (Lớp 1–5) theo bộ sách Kết nối tri thức với cuộc sống.",
-  /** Đường dẫn logo (SVG/PNG trong thư mục public). */
-  logoSrc: "/favicon.svg",
+    "Kho Học Liệu Số Tiểu Học – Thầy Khang Tiểu Học (Bộ sách Kết nối tri thức với cuộc sống, Lớp 1–5): Web App mô phỏng, Trò chơi, Tranh ảnh, KHBD và Phiếu học tập.",
+  /** Đường dẫn logo chính thức trong thư mục public */
+  logoSrc: "/logo-thay-khang.jpg",
+  /** Liên kết Fanpage Facebook chính thức */
+  fanpageUrl: "https://www.facebook.com/share/1FojoHLvVg/?mibextid=wwXIfr",
+  fanpageName: "Fanpage Thầy Khang Tiểu Học",
   contactEmail: "lienhe@khohoclieu.vn",
   /** Giới hạn dung lượng (MB) khi tải lên */
   maxUploadMB: {

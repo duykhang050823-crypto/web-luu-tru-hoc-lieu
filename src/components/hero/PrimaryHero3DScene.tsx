@@ -104,63 +104,64 @@ function LearningCluster({
   });
 
   const scale = variant === "workspace" ? 0.88 : 1.04;
-  const pageColor = isDark ? "#E2ECE9" : "#FFFDF8";
-  const coverColor = isDark ? "#14B8A6" : "#0F766E";
+  const pageColor = isDark ? "#E2E8F0" : "#F8FAFC";
+  const coverColor = isDark ? "#00B0F0" : "#0077B6";
+  const spineColor = isDark ? "#0077B6" : "#005F92";
 
   return (
     <group ref={rootRef} scale={scale} position={[0, -0.05, 0]}>
-      {/* 1. QUYỂN SÁCH GIÁO KHOA TIỂU HỌC MỞ 3D (Pastel Clay PBR) */}
+      {/* 1. QUYỂN SÁCH GIÁO KHOA TIỂU HỌC MỞ 3D (Lam – Xám bạc – Trắng sứ PBR) */}
       <group ref={bookRef} position={[0, -0.34, 0]}>
         {/* Gáy sách */}
         <RoundedBox args={[0.24, 0.14, 1.48]} radius={0.05} smoothness={2} position={[0, -0.04, 0]}>
-          <meshStandardMaterial color="#0B5F58" roughness={0.6} metalness={0.08} />
+          <meshStandardMaterial color={spineColor} roughness={0.58} metalness={0.1} />
         </RoundedBox>
         {/* Bìa trái */}
         <group position={[-0.78, 0.04, 0]} rotation={[0, 0, -0.18]}>
           <RoundedBox args={[1.48, 0.1, 1.48]} radius={0.04} smoothness={2}>
-            <meshStandardMaterial color={coverColor} roughness={0.56} metalness={0.08} />
+            <meshStandardMaterial color={coverColor} roughness={0.54} metalness={0.08} />
           </RoundedBox>
           {/* Khối trang trái */}
           <RoundedBox args={[1.34, 0.14, 1.34]} radius={0.04} smoothness={2} position={[0.04, 0.1, 0]}>
-            <meshStandardMaterial color={pageColor} roughness={0.68} metalness={0.04} />
+            <meshStandardMaterial color={pageColor} roughness={0.66} metalness={0.04} />
           </RoundedBox>
-          {/* Vạch màu trang sách (số trang / dòng tiêu đề pastel) */}
+          {/* Vạch màu trang sách (lam sáng #00B0F0 + xám bạc #D8D8D8) */}
           <RoundedBox args={[0.76, 0.03, 0.12]} radius={0.015} smoothness={1} position={[-0.08, 0.18, -0.32]}>
-            <meshStandardMaterial color="#2DD4BF" roughness={0.55} metalness={0.05} />
+            <meshStandardMaterial color="#00B0F0" roughness={0.52} metalness={0.06} />
           </RoundedBox>
           <RoundedBox args={[0.92, 0.025, 0.08]} radius={0.01} smoothness={1} position={[0, 0.18, -0.06]}>
-            <meshStandardMaterial color="#CBD5E1" roughness={0.65} metalness={0.02} />
+            <meshStandardMaterial color="#D8D8D8" roughness={0.62} metalness={0.04} />
           </RoundedBox>
           <RoundedBox args={[0.84, 0.025, 0.08]} radius={0.01} smoothness={1} position={[-0.04, 0.18, 0.16]}>
-            <meshStandardMaterial color="#CBD5E1" roughness={0.65} metalness={0.02} />
+            <meshStandardMaterial color="#D8D8D8" roughness={0.62} metalness={0.04} />
           </RoundedBox>
         </group>
 
         {/* Bìa phải */}
         <group position={[0.78, 0.04, 0]} rotation={[0, 0, 0.18]}>
           <RoundedBox args={[1.48, 0.1, 1.48]} radius={0.04} smoothness={2}>
-            <meshStandardMaterial color={coverColor} roughness={0.56} metalness={0.08} />
+            <meshStandardMaterial color={coverColor} roughness={0.54} metalness={0.08} />
           </RoundedBox>
           {/* Khối trang phải */}
           <RoundedBox args={[1.34, 0.14, 1.34]} radius={0.04} smoothness={2} position={[-0.04, 0.1, 0]}>
-            <meshStandardMaterial color={pageColor} roughness={0.68} metalness={0.04} />
+            <meshStandardMaterial color={pageColor} roughness={0.66} metalness={0.04} />
           </RoundedBox>
-          {/* Ô minh họa màu trên trang phải */}
+          {/* Ô minh họa màu xanh lam dịu trên trang phải */}
           <RoundedBox args={[0.72, 0.03, 0.44]} radius={0.015} smoothness={1} position={[0.02, 0.18, -0.14]}>
-            <meshStandardMaterial color="#FDE68A" roughness={0.58} metalness={0.05} />
+            <meshStandardMaterial color="#BAE6FD" roughness={0.56} metalness={0.05} />
           </RoundedBox>
           <RoundedBox args={[0.88, 0.025, 0.08]} radius={0.01} smoothness={1} position={[0.02, 0.18, 0.28]}>
-            <meshStandardMaterial color="#CBD5E1" roughness={0.65} metalness={0.02} />
+            <meshStandardMaterial color="#D8D8D8" roughness={0.62} metalness={0.04} />
           </RoundedBox>
         </group>
 
-        {/* Ruy-băng đánh dấu trang vàng hổ phách */}
+        {/* Ruy-băng đánh dấu trang vàng hổ phách (đồng bộ dải ruy-băng logo) */}
         <RoundedBox args={[0.14, 0.04, 0.56]} radius={0.015} smoothness={1} position={[0.12, 0.08, 0.62]} rotation={[0.25, 0, 0]}>
-          <meshStandardMaterial color="#F59E0B" roughness={0.5} metalness={0.08} />
+          <meshStandardMaterial color="#F59E0B" roughness={0.48} metalness={0.08} />
         </RoundedBox>
       </group>
 
-      {/* 2. NGÔI SAO TRI THỨC VÀNG HỔ PHÁCH */}
+      {/* 2. NGÔI SAO TRI THỨC VÀNG ẤM (điểm nhấn tiết chế) */}
       <mesh ref={starRef} geometry={starGeo} position={[0, 0.84, 0.08]}>
         <meshStandardMaterial
           color="#FBBF24"
@@ -171,40 +172,40 @@ function LearningCluster({
         />
       </mesh>
 
-      {/* 3. KHỐI LẬP PHƯƠNG TOÁN TIỂU HỌC BO TRÒN (Màu san hô) */}
+      {/* 3. KHỐI LẬP PHƯƠNG TOÁN TIỂU HỌC BO TRÒN (Lam sáng #00B0F0) */}
       <group ref={cubeRef} position={[-1.62, 0.26, 0.22]}>
         <RoundedBox args={[0.56, 0.56, 0.56]} radius={0.12} smoothness={3}>
-          <meshStandardMaterial color="#FB7185" roughness={0.54} metalness={0.08} />
+          <meshStandardMaterial color="#00B0F0" roughness={0.48} metalness={0.1} />
         </RoundedBox>
       </group>
 
-      {/* 4. KHỐI CẦU OẢI HƯƠNG / XANH DỊU */}
+      {/* 4. KHỐI CẦU XÁM BẠC SÁNG (#D8D8D8) */}
       <mesh ref={sphereRef} position={[1.64, 0.42, -0.05]}>
         <sphereGeometry args={[0.34, 24, 24]} />
-        <meshStandardMaterial color="#A78BFA" roughness={0.48} metalness={0.1} />
+        <meshStandardMaterial color="#D8D8D8" roughness={0.44} metalness={0.16} />
       </mesh>
 
-      {/* 5. KHỐI CHÓP TAM GIÁC / HÌNH HỌC (Màu xanh ngọc sáng) */}
+      {/* 5. KHỐI CHÓP TAM GIÁC / HÌNH HỌC (Xanh lam dịu #38BDF8) */}
       <mesh ref={pyramidRef} position={[1.45, -0.38, 0.58]} rotation={[0.2, 0.5, -0.18]}>
         <coneGeometry args={[0.32, 0.56, 4]} />
-        <meshStandardMaterial color="#38BDF8" roughness={0.52} metalness={0.08} />
+        <meshStandardMaterial color="#38BDF8" roughness={0.5} metalness={0.08} />
       </mesh>
 
-      {/* 6. BÓNG ĐÈN Ý TƯỞNG NHỎ BÊN TRÁI TRÊN */}
+      {/* 6. BÓNG ĐÈN Ý TƯỞNG NHỎ BÊN TRÁI TRÊN (Trắng sứ – vàng ấm + đui xám bạc) */}
       <group ref={bulbRef} position={[-1.12, 0.72, -0.45]}>
         <mesh position={[0, 0.1, 0]}>
           <sphereGeometry args={[0.24, 20, 20]} />
           <meshStandardMaterial
-            color="#FDE047"
+            color="#FDE68A"
             emissive="#F59E0B"
-            emissiveIntensity={isDark ? 0.5 : 0.22}
+            emissiveIntensity={isDark ? 0.48 : 0.2}
             roughness={0.38}
             metalness={0.06}
           />
         </mesh>
         <mesh position={[0, -0.14, 0]}>
           <cylinderGeometry args={[0.11, 0.09, 0.14, 14]} />
-          <meshStandardMaterial color="#94A3B8" roughness={0.45} metalness={0.25} />
+          <meshStandardMaterial color="#D8D8D8" roughness={0.42} metalness={0.22} />
         </mesh>
       </group>
     </group>
@@ -238,11 +239,11 @@ export default function PrimaryHero3DScene({
       }}
       className="size-full"
     >
-      {/* Ánh sáng studio 3 điểm mềm mại, phù hợp cả nền Sáng & Tối */}
-      <ambientLight intensity={isDark ? 0.72 : 0.92} />
-      <directionalLight position={[4.5, 6, 4.5]} intensity={isDark ? 1.25 : 1.45} color="#FFFBEB" />
-      <pointLight position={[-4.5, 2.2, 3]} intensity={isDark ? 0.95 : 0.8} color="#99F6E4" />
-      <pointLight position={[2.8, -1.8, -3.5]} intensity={isDark ? 0.85 : 0.55} color="#DDD6FE" />
+      {/* Ánh sáng studio 3 điểm tông lam – trắng sứ – xám bạc */}
+      <ambientLight intensity={isDark ? 0.75 : 0.94} />
+      <directionalLight position={[4.5, 6, 4.5]} intensity={isDark ? 1.25 : 1.45} color="#F8FAFC" />
+      <pointLight position={[-4.5, 2.2, 3]} intensity={isDark ? 1.05 : 0.85} color="#00B0F0" />
+      <pointLight position={[2.8, -1.8, -3.5]} intensity={isDark ? 0.85 : 0.6} color="#D8D8D8" />
 
       <LearningCluster variant={variant} isDark={isDark} pointerRef={pointerRef} />
     </Canvas>

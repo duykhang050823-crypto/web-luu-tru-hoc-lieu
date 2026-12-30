@@ -101,11 +101,11 @@ export function ProfilePage({ onOpenAuth }: { onOpenAuth: () => void }) {
       <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
         <Card className="p-4 flex items-start justify-between gap-3">
           <div>
-            <div className="text-xs font-bold uppercase tracking-wide text-teal-700 dark:text-teal-300">Học liệu đã đăng</div>
+            <div className="text-xs font-bold uppercase tracking-wide text-[#0077B6] dark:text-[#38BDF8]">Học liệu đã đăng</div>
             <div className="mt-1.5 font-display text-2xl font-extrabold tabular-nums">{myResources.length}</div>
             <div className="text-xs text-muted-foreground tabular-nums">{collections.length} bộ sưu tập</div>
           </div>
-          <div className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-teal-400 to-teal-700 text-white clay-icon">
+          <div className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#00B0F0] to-[#0077B6] text-white clay-icon">
             <Layers className="size-5" />
           </div>
         </Card>
@@ -131,11 +131,11 @@ export function ProfilePage({ onOpenAuth }: { onOpenAuth: () => void }) {
         </Card>
         <Card className="p-4 flex items-start justify-between gap-3">
           <div>
-            <div className="text-xs font-bold uppercase tracking-wide text-emerald-700 dark:text-emerald-300">Tổng lượt tải</div>
+            <div className="text-xs font-bold uppercase tracking-wide text-slate-600 dark:text-slate-300">Tổng lượt tải</div>
             <div className="mt-1.5 font-display text-2xl font-extrabold tabular-nums">{formatCount(totalDownloads)}</div>
             <div className="text-xs text-muted-foreground">Lượt tải về sử dụng</div>
           </div>
-          <div className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-400 to-emerald-600 text-white clay-icon">
+          <div className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-slate-500 to-slate-700 text-white clay-icon">
             <Download className="size-5" />
           </div>
         </Card>

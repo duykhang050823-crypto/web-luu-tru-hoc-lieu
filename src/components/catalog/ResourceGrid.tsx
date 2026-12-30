@@ -74,10 +74,10 @@ export function ResourceGrid({
       <Card className="relative overflow-hidden flex flex-col items-center justify-center gap-3.5 px-6 py-16 text-center">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -top-16 left-1/2 -translate-x-1/2 size-48 rounded-full bg-teal-300/20 dark:bg-teal-400/12 blur-3xl"
+          className="pointer-events-none absolute -top-16 left-1/2 -translate-x-1/2 size-48 rounded-full bg-[#00B0F0]/18 dark:bg-[#00B0F0]/14 blur-3xl"
         />
         {/* Khối minh họa 3D đất nặn nổi */}
-        <div className="relative flex size-16 items-center justify-center rounded-2xl bg-gradient-to-br from-teal-400 to-teal-700 text-white clay-icon animate-float-mid">
+        <div className="relative flex size-16 items-center justify-center rounded-2xl bg-gradient-to-br from-[#00B0F0] to-[#0077B6] text-white clay-icon animate-float-mid">
           <Sparkles className="size-8" />
         </div>
         <h3 className="font-display text-lg sm:text-xl font-bold text-foreground">{emptyTitle}</h3>

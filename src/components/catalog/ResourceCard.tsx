@@ -325,7 +325,7 @@ export const ResourceCard = memo(function ResourceCard({
       onClick={() => onOpen(resource)}
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
-      className="group flex h-full flex-col overflow-hidden rounded-2xl border border-white/85 dark:border-border bg-card text-card-foreground p-3 card-3d card-tilt cursor-pointer"
+      className="group flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card text-card-foreground p-3 card-3d card-tilt cursor-pointer"
     >
       {/* Vệt sáng phản chiếu theo con trỏ chuột (glare sheen) */}
       <div

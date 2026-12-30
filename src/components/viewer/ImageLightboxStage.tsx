@@ -167,7 +167,7 @@ export function ImageLightboxStage({ title, imageRefs, onDownload, compact = fal
           </Button>
           <span
             data-testid="lightbox-zoom-level"
-            className="min-w-12 text-center font-mono text-xs font-bold text-teal-300"
+            className="min-w-12 text-center font-mono text-xs font-bold text-[#38BDF8]"
           >
             {zoom}%
           </span>

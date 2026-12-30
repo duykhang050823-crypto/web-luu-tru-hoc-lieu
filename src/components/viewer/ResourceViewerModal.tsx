@@ -159,7 +159,7 @@ export function ResourceViewerModal({
         )}
       >
         <div className="flex flex-wrap items-center justify-between gap-2 bg-slate-900 px-3 py-2 text-white">
-          <div className="flex items-center gap-2 text-xs font-semibold text-teal-300 truncate">
+          <div className="flex items-center gap-2 text-xs font-semibold text-[#38BDF8] truncate">
             <span className="size-2 rounded-full bg-emerald-400 animate-pulse" />
             <span className="truncate">{label}</span>
           </div>

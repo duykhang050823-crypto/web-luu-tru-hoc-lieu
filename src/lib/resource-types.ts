@@ -32,8 +32,8 @@ export const RESOURCE_TYPES: ResourceTypeDef[] = [
     description: "Ứng dụng web, mô phỏng tương tác (Vercel, HTML5, GeoGebra…) chạy trực tiếp.",
     icon: AppWindow,
     action: "Chạy ngay",
-    badgeClass: "bg-teal-700 text-white",
-    softClass: "bg-teal-50 text-teal-800 border-teal-200 dark:bg-teal-950/60 dark:text-teal-200 dark:border-teal-800",
+    badgeClass: "bg-[#0077B6] text-white",
+    softClass: "bg-sky-50 text-[#005F92] border-sky-200 dark:bg-sky-950/60 dark:text-sky-200 dark:border-sky-800",
   },
   {
     value: "game",
@@ -62,8 +62,8 @@ export const RESOURCE_TYPES: ResourceTypeDef[] = [
     description: "Kế hoạch bài dạy chuẩn Công văn 2345 (.docx, .pdf hoặc link chia sẻ).",
     icon: BookOpenText,
     action: "Xem & Tải",
-    badgeClass: "bg-blue-700 text-white",
-    softClass: "bg-blue-50 text-blue-800 border-blue-200 dark:bg-blue-950/60 dark:text-blue-200 dark:border-blue-800",
+    badgeClass: "bg-indigo-700 text-white",
+    softClass: "bg-indigo-50 text-indigo-800 border-indigo-200 dark:bg-indigo-950/60 dark:text-indigo-200 dark:border-indigo-800",
   },
   {
     value: "worksheet",

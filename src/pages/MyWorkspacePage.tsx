@@ -165,7 +165,7 @@ export function MyWorkspacePage({ onOpenAuth, onOpenUpload, onBookmark }: MyWork
   if (!user) {
     return (
       <Card className="mx-auto max-w-lg flex flex-col items-center gap-4 p-10 text-center">
-        <div className="flex size-16 items-center justify-center rounded-2xl bg-gradient-to-br from-teal-400 to-teal-700 text-white clay-icon">
+        <div className="flex size-16 items-center justify-center rounded-2xl bg-gradient-to-br from-[#00B0F0] to-[#0077B6] text-white clay-icon">
           <Layers className="size-8" />
         </div>
         <h1 className="font-display text-2xl font-bold">Không gian cá nhân của bạn</h1>
@@ -186,18 +186,18 @@ export function MyWorkspacePage({ onOpenAuth, onOpenUpload, onBookmark }: MyWork
       value: String(stats.total),
       sub: "Học liệu trong kho cá nhân",
       icon: Layers,
-      iconBg: "from-teal-400 to-teal-700",
-      tint: "hover:border-teal-300/80 dark:hover:border-teal-500/40",
-      labelColor: "text-teal-700 dark:text-teal-300",
+      iconBg: "from-[#00B0F0] to-[#0077B6]",
+      tint: "hover:border-[#00B0F0]/60 dark:hover:border-[#00B0F0]/45",
+      labelColor: "text-[#0077B6] dark:text-[#38BDF8]",
     },
     {
       label: "Công khai",
       value: String(stats.pub),
       sub: "Đang chia sẻ cho giáo viên",
       icon: Globe,
-      iconBg: "from-emerald-400 to-emerald-600",
-      tint: "hover:border-emerald-300/80 dark:hover:border-emerald-500/40",
-      labelColor: "text-emerald-700 dark:text-emerald-300",
+      iconBg: "from-sky-400 to-blue-600",
+      tint: "hover:border-sky-300/80 dark:hover:border-sky-500/45",
+      labelColor: "text-sky-700 dark:text-sky-300",
     },
     {
       label: "Riêng tư",
