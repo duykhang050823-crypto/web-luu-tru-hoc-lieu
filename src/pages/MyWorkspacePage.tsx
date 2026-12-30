@@ -220,7 +220,7 @@ export function MyWorkspacePage({ onOpenAuth, onOpenUpload, onBookmark }: MyWork
   ];
 
   return (
-    <div className="flex flex-col gap-4 sm:gap-5">
+    <div className="flex flex-col gap-4">
       <WorkspaceHeroBanner
         userName={user.profile.full_name}
         isDemoMode={isDemoMode}

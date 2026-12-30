@@ -12,6 +12,7 @@
 :root,
 [data-theme="light"] {
   --radius: 0.875rem;
+  --header-height: 65px;
 
   /* Brand & Neutral Core Tokens */
   --brand-vivid: #00b0f0;
@@ -289,7 +290,8 @@
     min-height: 100dvh;
     /* Đủ thoáng để dấu tiếng Việt (ằ, ẫ, ỡ, ệ…) luôn sắc nét */
     line-height: 1.55;
-    overflow-x: hidden;
+    /* Dùng overflow-x: clip thay cho hidden để KHÔNG vô hiệu hóa position: sticky */
+    overflow-x: clip;
   }
   h1, h2, h3, h4 {
     font-family: var(--font-display);

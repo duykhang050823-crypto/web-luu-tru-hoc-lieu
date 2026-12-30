@@ -102,7 +102,7 @@ export function ResourceGrid({
   const remaining = resources.length - sliced.length;
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="relative z-0 isolate flex flex-col gap-6">
       <div
         data-testid="resource-grid"
         className={

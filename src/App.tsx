@@ -82,7 +82,7 @@ function AppShell() {
   };
 
   return (
-    <div className="flex min-h-dvh flex-col">
+    <div className="flex min-h-dvh flex-col overflow-x-clip">
       <Header onOpenAuth={openAuth} onOpenUpload={() => openUpload()} />
       <DemoBanner />
 
