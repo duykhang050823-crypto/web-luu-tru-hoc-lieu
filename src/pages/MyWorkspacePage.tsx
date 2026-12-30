@@ -257,9 +257,15 @@ export function MyWorkspacePage({ onOpenAuth, onOpenUpload, onBookmark }: MyWork
                 <div className={cn("text-xs font-bold uppercase tracking-wide", item.labelColor)}>
                   {item.label}
                 </div>
-                <div className="mt-2 font-display text-3xl font-extrabold tracking-tight text-foreground tabular-nums">
+                <motion.div
+                  key={item.value}
+                  initial={{ opacity: 0.4, y: 4 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                  className="mt-2 font-display text-3xl font-extrabold tracking-tight text-foreground tabular-nums"
+                >
                   {item.value}
-                </div>
+                </motion.div>
                 <p className="mt-1 text-xs text-muted-foreground truncate">{item.sub}</p>
               </div>
               <div
@@ -268,7 +274,7 @@ export function MyWorkspacePage({ onOpenAuth, onOpenUpload, onBookmark }: MyWork
                   item.iconBg,
                 )}
               >
-                <item.icon className="size-5" />
+                <item.icon className="relative z-10 size-5" />
               </div>
             </div>
           </Card>

@@ -255,7 +255,7 @@ export function ImageLightboxStage({ title, imageRefs, onDownload, compact = fal
         </div>
       </div>
 
-      {/* Khung ảnh có zoom & kéo */}
+      {/* Khung ảnh có zoom & kéo, nổi khối tinh tế trên nền tối mờ */}
       <div
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
@@ -263,7 +263,7 @@ export function ImageLightboxStage({ title, imageRefs, onDownload, compact = fal
         onPointerCancel={() => setDragging(false)}
         onDoubleClick={() => (zoom > 100 ? resetView() : setZoom(175))}
         className={cn(
-          "relative flex items-center justify-center overflow-hidden select-none",
+          "relative flex items-center justify-center overflow-hidden select-none p-3 sm:p-5",
           bgClass,
           isFullscreen ? "flex-1 min-h-0" : compact ? "h-[300px] sm:h-[360px]" : "h-[360px] sm:h-[480px]",
           zoom > 100 ? (dragging ? "cursor-grabbing" : "cursor-grab") : "cursor-zoom-in",
@@ -271,14 +271,15 @@ export function ImageLightboxStage({ title, imageRefs, onDownload, compact = fal
       >
         {currentUrl ? (
           <img
+            key={currentUrl}
             src={currentUrl}
             alt={`${title} – hình ${safeIndex + 1}`}
             draggable={false}
             style={{
               transform: `translate(${offset.x}px, ${offset.y}px) scale(${zoom / 100})`,
-              transition: dragging ? "none" : "transform 160ms ease-out",
+              transition: dragging ? "none" : "transform 180ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease",
             }}
-            className="max-h-full max-w-full object-contain"
+            className="max-h-full max-w-full rounded-xl object-contain ring-1 ring-white/15 shadow-[0_22px_50px_-14px_rgba(0,0,0,0.65)] animate-fade-up"
           />
         ) : (
           <span className="text-sm text-slate-400">Đang tải ảnh…</span>

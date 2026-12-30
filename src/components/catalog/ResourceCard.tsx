@@ -247,6 +247,7 @@ export const ResourceCard = memo(function ResourceCard({
           <ResolvedImage
             src={resource.thumbnail_url}
             alt={resource.title}
+            resourceType={resource.resource_type}
             priority={priority}
             className="transition-transform duration-300 group-hover:scale-[1.03]"
           />
@@ -325,25 +326,31 @@ export const ResourceCard = memo(function ResourceCard({
       onClick={() => onOpen(resource)}
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
-      className="group flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card text-card-foreground p-3 card-3d card-tilt cursor-pointer"
+      className="group flex h-full flex-col rounded-2xl border border-border bg-card text-card-foreground p-3 card-3d card-tilt cursor-pointer"
     >
-      {/* Vệt sáng phản chiếu theo con trỏ chuột (glare sheen) */}
+      {/* Vệt sáng phản chiếu theo con trỏ chuột (bọc overflow-hidden riêng để KHÔNG làm phẳng preserve-3d) */}
       <div
         aria-hidden="true"
-        className="card-tilt-glare pointer-events-none absolute inset-0 z-20 rounded-2xl"
-      />
+        className="pointer-events-none absolute inset-0 z-20 overflow-hidden rounded-2xl"
+      >
+        <div className="card-tilt-glare size-full" />
+      </div>
 
-      {/* Ảnh bìa tỷ lệ cố định 16:10 (Zero CLS) */}
-      <div className="relative aspect-[16/10] w-full overflow-hidden rounded-xl bg-muted ring-1 ring-black/5 dark:ring-white/10">
-        <ResolvedImage
-          src={resource.thumbnail_url}
-          alt={resource.title}
-          priority={priority}
-          className="transition-transform duration-300 group-hover:scale-[1.04]"
-        />
+      {/* Ảnh bìa tỷ lệ cố định 16:10 nổi Z-depth 18px khi hover (Zero CLS) */}
+      <div className="card-z-media relative aspect-[16/10] w-full rounded-xl bg-muted ring-1 ring-black/6 dark:ring-white/12 shadow-xs">
+        <div className="size-full overflow-hidden rounded-xl">
+          <ResolvedImage
+            src={resource.thumbnail_url}
+            alt={resource.title}
+            resourceType={resource.resource_type}
+            priority={priority}
+            className="transition-transform duration-300 group-hover:scale-[1.04]"
+          />
+        </div>
         <span
+          data-testid={`card-type-badge-${resource.resource_type}`}
           className={cn(
-            "absolute left-2.5 top-2.5 inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold badge-3d",
+            "card-z-badge absolute left-2.5 top-2.5 z-10 inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold badge-3d",
             def.badgeClass,
           )}
         >
@@ -351,11 +358,11 @@ export const ResourceCard = memo(function ResourceCard({
         </span>
 
         {resource.visibility === "private" ? (
-          <span className="absolute right-2.5 top-2.5 inline-flex items-center gap-1 rounded-full bg-slate-900/85 px-2.5 py-0.5 text-[11px] font-semibold text-amber-300 badge-3d">
+          <span className="card-z-badge absolute right-2.5 top-2.5 z-10 inline-flex items-center gap-1 rounded-full bg-slate-900/85 px-2.5 py-0.5 text-[11px] font-semibold text-amber-300 badge-3d">
             <Lock className="size-3" /> Riêng tư
           </span>
         ) : resource.gallery_urls.length > 1 ? (
-          <span className="absolute right-2.5 top-2.5 rounded-full bg-slate-900/75 px-2 py-0.5 text-[11px] font-semibold text-white tabular-nums">
+          <span className="card-z-badge absolute right-2.5 top-2.5 z-10 rounded-full bg-slate-900/75 px-2 py-0.5 text-[11px] font-semibold text-white tabular-nums">
             {resource.gallery_urls.length} ảnh
           </span>
         ) : null}
@@ -385,13 +392,13 @@ export const ResourceCard = memo(function ResourceCard({
         {resource.description || "Học liệu số Tiểu học theo bộ sách Kết nối tri thức với cuộc sống."}
       </p>
 
-      {/* Chân thẻ với nút 3D */}
+      {/* Chân thẻ với nút 3D nổi Z-depth 14px khi hover */}
       <div className="mt-3 flex items-center justify-between gap-2 border-t border-border/60 pt-2.5">
         {footerMeta}
         <Button
           size="xs"
           variant={isAmberCta ? "amber" : "default"}
-          className="rounded-full px-3.5 font-bold"
+          className="card-z-cta rounded-full px-3.5 font-bold"
           onClick={(e) => {
             e.stopPropagation();
             onOpen(resource);

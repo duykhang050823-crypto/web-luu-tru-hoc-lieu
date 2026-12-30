@@ -111,10 +111,10 @@ export function GuidePage() {
             return (
               <div
                 key={t.value}
-                className="flex items-start gap-3.5 rounded-2xl border border-border bg-muted/35 p-4 transition-colors hover:border-[#00B0F0]/45"
+                className="flex items-start gap-3.5 rounded-2xl border border-border bg-card/80 p-4 chip-3d transition-[transform,border-color,box-shadow] duration-200 hover:-translate-y-0.5 hover:border-[#00B0F0]/55 hover:shadow-md"
               >
-                <span className={`flex size-10 shrink-0 items-center justify-center rounded-xl badge-3d ${t.badgeClass}`}>
-                  <Icon className="size-4.5" />
+                <span className={`flex size-11 shrink-0 items-center justify-center rounded-2xl clay-icon ${t.badgeClass}`}>
+                  <Icon className="relative z-10 size-5" />
                 </span>
                 <div className="min-w-0">
                   <div className="font-display text-sm sm:text-[15px] font-bold text-foreground">{t.label}</div>

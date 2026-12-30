@@ -106,7 +106,7 @@ export function ProfilePage({ onOpenAuth }: { onOpenAuth: () => void }) {
             <div className="text-xs text-muted-foreground tabular-nums">{collections.length} bộ sưu tập</div>
           </div>
           <div className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#00B0F0] to-[#0077B6] text-white clay-icon">
-            <Layers className="size-5" />
+            <Layers className="relative z-10 size-5" />
           </div>
         </Card>
         <Card className="p-4 flex items-start justify-between gap-3">
@@ -116,7 +116,7 @@ export function ProfilePage({ onOpenAuth }: { onOpenAuth: () => void }) {
             <div className="text-xs text-muted-foreground">Lượt mở xem trước</div>
           </div>
           <div className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-sky-400 to-blue-600 text-white clay-icon">
-            <Eye className="size-5" />
+            <Eye className="relative z-10 size-5" />
           </div>
         </Card>
         <Card className="p-4 flex items-start justify-between gap-3">
@@ -126,7 +126,7 @@ export function ProfilePage({ onOpenAuth }: { onOpenAuth: () => void }) {
             <div className="text-xs text-muted-foreground">Giáo viên yêu thích</div>
           </div>
           <div className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-rose-400 to-rose-600 text-white clay-icon">
-            <Heart className="size-5" />
+            <Heart className="relative z-10 size-5" />
           </div>
         </Card>
         <Card className="p-4 flex items-start justify-between gap-3">
@@ -136,7 +136,7 @@ export function ProfilePage({ onOpenAuth }: { onOpenAuth: () => void }) {
             <div className="text-xs text-muted-foreground">Lượt tải về sử dụng</div>
           </div>
           <div className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-slate-500 to-slate-700 text-white clay-icon">
-            <Download className="size-5" />
+            <Download className="relative z-10 size-5" />
           </div>
         </Card>
       </div>

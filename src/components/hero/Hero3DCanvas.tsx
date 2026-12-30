@@ -110,7 +110,7 @@ export function Hero3DCanvas({ variant = "public", className }: Hero3DCanvasProp
       onPointerLeave={handlePointerLeave}
       data-testid={`hero-3d-stage-${variant}`}
       className={cn(
-        "relative overflow-hidden rounded-2xl border border-[#D8D8D8]/80 dark:border-white/12 bg-gradient-to-br from-[#E3F4FD]/90 via-[#F4F7FA]/85 to-[#E4E8EE]/90 dark:from-[#0E2439]/75 dark:via-[#121F30]/80 dark:to-[#182636]/75",
+        "relative overflow-hidden rounded-2xl border border-[#D8D8D8]/85 dark:border-sky-400/18 bg-gradient-to-br from-[#DCF1FC]/95 via-[#F4F8FB]/90 to-[#E3E7EC]/95 dark:from-[#0C1D30]/85 dark:via-[#111E30]/85 dark:to-[#16263A]/85 shadow-[inset_0_1px_0_rgba(255,255,255,0.85),inset_0_-1px_0_rgba(15,42,66,0.06)] dark:shadow-[inset_0_1px_0_rgba(56,189,248,0.16)]",
         className,
       )}
     >

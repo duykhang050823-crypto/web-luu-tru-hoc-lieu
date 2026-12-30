@@ -6,9 +6,9 @@ interface Css3DHeroFallbackProps {
 }
 
 /**
- * Minh họa 3D CSS/SVG nhiều lớp đồng bộ tông Lam (#00B0F0) – Xám bạc (#D8D8D8) – Trắng sứ (#F8FAFC)
- * kèm điểm nhấn vàng ấm nhỏ. Hiển thị tức thì khi chunk 3D đang lazy-load, hoặc tự động thay thế
- * khi thiết bị không có WebGL / bật prefers-reduced-motion.
+ * Minh họa 3D CSS/SVG isometric đa lớp đồng bộ các biểu tượng Diorama Thầy Khang Tiểu Học:
+ * Sách mở trang cong + ruy-băng vàng, mảnh ghép trò chơi 3D, máy bay giấy gấp, bút chì 3D,
+ * bóng đèn phát sáng, cầu acrylic mờ, ngôi sao vát cạnh và đĩa nền sáng mờ.
  */
 export function Css3DHeroFallback({ variant = "public", className }: Css3DHeroFallbackProps) {
   const compact = variant === "workspace";
@@ -22,100 +22,106 @@ export function Css3DHeroFallback({ variant = "public", className }: Css3DHeroFa
         className,
       )}
     >
-      {/* Đĩa ánh sáng môi trường mềm tông lam – xám bạc */}
-      <div className="pointer-events-none absolute size-44 rounded-full bg-[#00B0F0]/22 dark:bg-[#00B0F0]/20 blur-2xl" />
-      <div className="pointer-events-none absolute -right-4 top-2 size-28 rounded-full bg-[#D8D8D8]/45 dark:bg-sky-400/18 blur-2xl" />
+      {/* Đĩa ánh sáng môi trường studio */}
+      <div className="pointer-events-none absolute size-48 rounded-full bg-[#00B0F0]/22 dark:bg-[#00B0F0]/22 blur-2xl" />
+      <div className="pointer-events-none absolute -right-4 top-2 size-32 rounded-full bg-[#D8D8D8]/50 dark:bg-sky-400/18 blur-2xl" />
 
       <svg
-        viewBox="0 0 360 240"
-        className={cn("relative z-10 w-full h-full max-w-[340px]", compact && "max-w-[260px]")}
+        viewBox="0 0 380 240"
+        className={cn("relative z-10 w-full h-full max-w-[360px]", compact && "max-w-[270px]")}
         fill="none"
       >
         <defs>
-          <linearGradient id="clayBluePrimary" x1="0" y1="0" x2="1" y2="1">
+          <linearGradient id="stBluePrimary" x1="0" y1="0" x2="1" y2="1">
             <stop offset="0%" stopColor="#00B0F0" />
             <stop offset="100%" stopColor="#0077B6" />
           </linearGradient>
-          <linearGradient id="claySkyVivid" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#38BDF8" />
-            <stop offset="100%" stopColor="#00B0F0" />
+          <linearGradient id="stSkyGlass" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.92" />
+            <stop offset="45%" stopColor="#BAE6FD" stopOpacity="0.72" />
+            <stop offset="100%" stopColor="#00B0F0" stopOpacity="0.45" />
           </linearGradient>
-          <linearGradient id="claySilver" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#F8FAFC" />
-            <stop offset="100%" stopColor="#C8CFD8" />
-          </linearGradient>
-          <linearGradient id="clayAmber" x1="0" y1="0" x2="1" y2="1">
+          <linearGradient id="stAmber" x1="0" y1="0" x2="1" y2="1">
             <stop offset="0%" stopColor="#FDE68A" />
             <stop offset="100%" stopColor="#F59E0B" />
           </linearGradient>
-          <linearGradient id="clayPage" x1="0" y1="0" x2="0" y2="1">
+          <linearGradient id="stPage" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stopColor="#FFFFFF" />
-            <stop offset="100%" stopColor="#E6EFF6" />
+            <stop offset="100%" stopColor="#E4EDF5" />
           </linearGradient>
-          <filter id="clayShadow" x="-20%" y="-20%" width="140%" height="150%">
-            <feDropShadow dx="0" dy="10" stdDeviation="10" floodColor="#0F2A42" floodOpacity="0.16" />
+          <linearGradient id="stPedestal" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.88" />
+            <stop offset="100%" stopColor="#D8D8D8" stopOpacity="0.65" />
+          </linearGradient>
+          <filter id="stShadow" x="-20%" y="-20%" width="140%" height="150%">
+            <feDropShadow dx="0" dy="10" stdDeviation="9" floodColor="#0B385C" floodOpacity="0.18" />
           </filter>
         </defs>
 
-        {/* Bóng tiếp đất mềm */}
-        <ellipse cx="180" cy="204" rx="108" ry="15" fill="#0077B6" opacity="0.15" />
+        {/* Bệ đĩa sáng 3D mờ phía dưới */}
+        <ellipse cx="190" cy="204" rx="124" ry="18" fill="url(#stPedestal)" stroke="#00B0F0" strokeOpacity="0.35" strokeWidth="1.5" />
+        <ellipse cx="190" cy="206" rx="94" ry="11" fill="#0B385C" opacity="0.12" />
 
-        {/* Quyển sách Tiểu học mở 3D ở giữa */}
-        <g className="animate-float-slow" filter="url(#clayShadow)">
-          {/* Bìa sách xanh lam thương hiệu */}
-          <path
-            d="M78 134 L176 154 L176 184 L74 162 C68 160 68 136 78 134 Z"
-            fill="url(#clayBluePrimary)"
-          />
-          <path
-            d="M282 134 L184 154 L184 184 L286 162 C292 160 292 136 282 134 Z"
-            fill="url(#clayBluePrimary)"
-          />
-          <rect x="174" y="152" width="12" height="33" rx="5" fill="#005F92" />
+        {/* Quyển sách mở trang cong + ruy-băng vàng hổ phách */}
+        <g className="animate-float-slow" filter="url(#stShadow)">
+          <path d="M84 134 L186 156 L186 186 L80 164 C74 162 74 136 84 134 Z" fill="url(#stBluePrimary)" />
+          <path d="M296 134 L194 156 L194 186 L300 164 C306 162 306 136 296 134 Z" fill="url(#stBluePrimary)" />
+          <rect x="184" y="154" width="12" height="33" rx="5" fill="#005F92" />
 
-          {/* Trang sách trắng sứ bo cong */}
-          <path
-            d="M84 124 C118 112 152 120 178 144 L178 172 C152 150 118 144 82 150 Z"
-            fill="url(#clayPage)"
-          />
-          <path
-            d="M276 124 C242 112 208 120 182 144 L182 172 C208 150 242 144 278 150 Z"
-            fill="url(#clayPage)"
-          />
-          {/* Đường chữ minh họa nhẹ */}
-          <path d="M104 134 L154 140 M104 144 L148 149" stroke="#94A3B8" strokeWidth="3.5" strokeLinecap="round" opacity="0.55" />
-          <path d="M256 134 L206 140 M256 144 L212 149" stroke="#94A3B8" strokeWidth="3.5" strokeLinecap="round" opacity="0.55" />
-          {/* Dải ruy-băng đánh dấu trang màu vàng hổ phách */}
-          <path d="M188 144 L198 144 L198 190 L193 184 L188 190 Z" fill="url(#clayAmber)" />
+          <path d="M90 124 C126 110 160 120 188 144 L188 172 C160 150 126 144 88 150 Z" fill="url(#stPage)" />
+          <path d="M290 124 C254 110 220 120 192 144 L192 172 C220 150 254 144 292 150 Z" fill="url(#stPage)" />
+          <path d="M110 132 L158 138" stroke="#00B0F0" strokeWidth="4.5" strokeLinecap="round" />
+          <path d="M110 144 L154 149 M270 134 L218 140 M270 144 L224 149" stroke="#94A3B8" strokeWidth="3.2" strokeLinecap="round" opacity="0.6" />
+          <path d="M198 144 L208 144 L208 192 L203 185 L198 192 Z" fill="url(#stAmber)" />
         </g>
 
-        {/* Khối lập phương Toán bo tròn màu lam sáng #00B0F0 */}
-        <g className="animate-float-mid" filter="url(#clayShadow)">
-          <rect x="64" y="64" width="44" height="44" rx="13" fill="url(#claySkyVivid)" transform="rotate(-12 86 86)" />
-          <circle cx="78" cy="76" r="5" fill="#FFFFFF" opacity="0.48" />
+        {/* Mảnh ghép trò chơi 3D (Puzzle Piece lam sáng) */}
+        <g className="animate-float-mid" filter="url(#stShadow)">
+          <rect x="52" y="76" width="44" height="44" rx="11" fill="url(#stBluePrimary)" transform="rotate(-12 74 98)" />
+          <circle cx="96" cy="94" r="9.5" fill="#00B0F0" />
+          <circle cx="70" cy="74" r="9.5" fill="#38BDF8" />
+          <circle cx="66" cy="88" r="4.5" fill="#FFFFFF" opacity="0.45" />
         </g>
 
-        {/* Khối cầu xám bạc sáng #D8D8D8 */}
-        <g className="animate-float-slow" style={{ animationDelay: "0.7s" }} filter="url(#clayShadow)">
-          <circle cx="278" cy="86" r="24" fill="url(#claySilver)" />
-          <circle cx="270" cy="77" r="7" fill="#FFFFFF" opacity="0.65" />
+        {/* Bóng đèn tri thức phát sáng nhẹ */}
+        <g className="animate-float-slow" style={{ animationDelay: "0.4s" }} filter="url(#stShadow)">
+          <circle cx="122" cy="54" r="15" fill="url(#stAmber)" />
+          <circle cx="117" cy="49" r="4.5" fill="#FFFFFF" opacity="0.65" />
+          <rect x="116" y="68" width="12" height="7" rx="3" fill="#D8D8D8" />
         </g>
 
-        {/* Ngôi sao tri thức vàng ấm lơ lửng trên trang sách */}
-        <g className="animate-float-mid" style={{ animationDelay: "0.35s" }} filter="url(#clayShadow)">
+        {/* Hình cầu Acrylic bán trong suốt */}
+        <g className="animate-float-slow" style={{ animationDelay: "0.7s" }} filter="url(#stShadow)">
+          <circle cx="304" cy="92" r="24" fill="url(#stSkyGlass)" stroke="#FFFFFF" strokeOpacity="0.8" strokeWidth="1.5" />
+          <circle cx="304" cy="92" r="9" fill="#00B0F0" opacity="0.72" />
+          <circle cx="295" cy="82" r="6.5" fill="#FFFFFF" opacity="0.75" />
+        </g>
+
+        {/* Máy bay giấy gấp sắc nét */}
+        <g className="animate-float-mid" style={{ animationDelay: "0.2s" }} filter="url(#stShadow)">
+          <polygon points="246,48 294,38 264,72" fill="#FFFFFF" stroke="#D8D8D8" strokeWidth="1" />
+          <polygon points="294,38 264,72 272,56" fill="#BAE6FD" />
+        </g>
+
+        {/* Bút chì 3D Tiểu học góc dưới phải */}
+        <g className="animate-float-mid" style={{ animationDelay: "0.9s" }} filter="url(#stShadow)" transform="translate(296 156) rotate(-36)">
+          <rect x="-24" y="-6" width="38" height="12" rx="3" fill="#FBBF24" />
+          <polygon points="14,-6 28,0 14,6" fill="#FDE68A" />
+          <polygon points="23,-2.2 28,0 23,2.2" fill="#0F1E2E" />
+          <rect x="-29" y="-6" width="6" height="12" fill="#D8D8D8" />
+          <rect x="-36" y="-6" width="8" height="12" rx="3" fill="#FB7185" />
+        </g>
+
+        {/* Ngôi sao 5 cánh vát cạnh lơ lửng trung tâm */}
+        <g className="animate-float-mid" style={{ animationDelay: "0.35s" }} filter="url(#stShadow)">
           <path
-            d="M180 34 L189 55 L212 57 L194 72 L200 94 L180 82 L160 94 L166 72 L148 57 L171 55 Z"
-            fill="url(#clayAmber)"
+            d="M190 28 L199 49 L222 51 L204 66 L210 88 L190 76 L170 88 L176 66 L158 51 L181 49 Z"
+            fill="url(#stAmber)"
             stroke="#FFFBEB"
             strokeWidth="2.5"
             strokeLinejoin="round"
           />
         </g>
-
-        {/* Các chấm hạt tri thức nhỏ */}
-        <circle cx="128" cy="54" r="6" fill="#00B0F0" opacity="0.85" />
-        <circle cx="236" cy="52" r="5" fill="#D8D8D8" opacity="0.95" />
-        <circle cx="240" cy="116" r="4" fill="#FBBF24" opacity="0.9" />
       </svg>
     </div>
   );

@@ -12,7 +12,7 @@ const buttonVariants = cva(
         amber: "bg-amber text-amber-foreground hover:bg-amber-hover btn-3d-amber",
         secondary: "bg-secondary text-secondary-foreground hover:bg-secondary/80 active:scale-[0.98]",
         outline:
-          "border border-border bg-card text-foreground shadow-2xs hover:bg-accent hover:text-accent-foreground hover:border-primary/35 active:scale-[0.98]",
+          "border border-border bg-card text-foreground chip-3d hover:-translate-y-0.5 hover:bg-accent hover:text-accent-foreground hover:border-[#00B0F0]/55 active:translate-y-0 active:scale-[0.98]",
         ghost: "text-foreground hover:bg-accent hover:text-accent-foreground active:scale-[0.98]",
         destructive:
           "bg-destructive text-destructive-foreground shadow-xs hover:bg-destructive/90 active:scale-[0.98]",

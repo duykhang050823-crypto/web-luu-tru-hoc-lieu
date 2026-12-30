@@ -1,11 +1,14 @@
 import { useState } from "react";
-import { ImageOff, RotateCw } from "lucide-react";
+import { RotateCw } from "lucide-react";
 import { useResolvedUrl } from "@/hooks/useResolvedUrl";
 import { cn } from "@/lib/utils";
+import type { ResourceType } from "@/types";
+import { DefaultResourceCover } from "@/components/catalog/DefaultResourceCover";
 
 interface ResolvedImageProps {
   src: string;
   alt: string;
+  resourceType?: ResourceType;
   className?: string;
   priority?: boolean;
   sizes?: string;
@@ -14,6 +17,7 @@ interface ResolvedImageProps {
 export function ResolvedImage({
   src,
   alt,
+  resourceType,
   className,
   priority = false,
   sizes = "(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw",
@@ -24,13 +28,8 @@ export function ResolvedImage({
 
   if (!url || failed) {
     return (
-      <div
-        className={cn(
-          "flex size-full flex-col items-center justify-center gap-2 bg-muted/70 text-muted-foreground p-4 text-center",
-          className,
-        )}
-      >
-        <ImageOff className="size-7 opacity-60" />
+      <div className={cn("relative size-full overflow-hidden", className)}>
+        <DefaultResourceCover resourceType={resourceType} />
         {failed && (
           <button
             type="button"
@@ -39,9 +38,9 @@ export function ResolvedImage({
               setFailed(false);
               setAttempt((n) => n + 1);
             }}
-            className="inline-flex items-center gap-1 rounded-lg bg-card px-2.5 py-1 text-xs font-semibold text-foreground shadow-xs hover:bg-accent cursor-pointer"
+            className="absolute bottom-2 right-2 inline-flex items-center gap-1 rounded-full border border-border bg-card/90 px-2.5 py-1 text-[11px] font-semibold text-foreground shadow-sm hover:bg-accent cursor-pointer"
           >
-            <RotateCw className="size-3" /> Thử tải lại
+            <RotateCw className="size-3" /> Tải lại ảnh
           </button>
         )}
       </div>
