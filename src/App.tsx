@@ -11,7 +11,6 @@ import { cn } from "@/lib/utils";
 import type { Resource } from "@/types";
 import { Header } from "@/components/layout/Header";
 import { DemoBanner } from "@/components/layout/DemoBanner";
-import { Button } from "@/components/ui/button";
 import { BrandLogo, FacebookIcon } from "@/components/ui/brand-icons";
 import { AuthModal } from "@/components/auth/AuthModal";
 import { BookmarkDialog } from "@/components/collections/BookmarkDialog";
@@ -119,40 +118,42 @@ function AppShell() {
         </Routes>
       </main>
 
-      <footer className="mt-10 border-t border-border/80 bg-white/70 dark:bg-card/75 backdrop-blur-md">
-        <div className="mx-auto max-w-[1400px] px-4 py-6 sm:px-6">
-          <div className="flex flex-col gap-5 rounded-2xl border border-border/80 bg-card/90 p-5 sm:p-6 shadow-xs lg:flex-row lg:items-center lg:justify-between">
+      <footer className="mt-10 border-t border-border/75 bg-white/60 dark:bg-card/65 backdrop-blur-md">
+        <div className="mx-auto max-w-5xl px-4 py-6 sm:px-6">
+          <div
+            data-testid="footer-card"
+            className="flex flex-col gap-5 rounded-2xl border border-[#D8E3EC] dark:border-border bg-card/95 px-5 py-4 sm:px-7 sm:py-5 card-3d lg:flex-row lg:items-center lg:justify-between"
+          >
             <div className="flex items-start sm:items-center gap-3.5 min-w-0">
               <BrandLogo size="lg" className="p-0.5" />
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="font-display text-base sm:text-lg font-extrabold text-foreground">
+                  <span className="font-display text-base sm:text-lg font-extrabold text-[#182E45] dark:text-foreground">
                     {siteConfig.name}
                   </span>
-                  <span className="inline-flex items-center rounded-full border border-[#00B0F0]/35 bg-primary-soft px-2.5 py-0.5 text-[11px] font-bold text-primary-soft-foreground">
+                  <span className="inline-flex items-center rounded-full border border-[#CBE8FA] bg-[#EAF6FD] px-2.5 py-0.5 text-[11px] font-semibold text-[#0369A1] dark:border-sky-400/25 dark:bg-sky-500/15 dark:text-sky-200">
                     {siteConfig.scopeBadge}
                   </span>
                 </div>
                 <p className="mt-0.5 text-xs font-semibold text-primary">{siteConfig.tagline}</p>
-                <p className="mt-1 max-w-xl text-xs text-muted-foreground leading-relaxed">
+                <p className="mt-1 max-w-md text-[13px] leading-relaxed text-[#52677D] dark:text-slate-400">
                   Theo dõi Fanpage để nhận phiếu bài tập, trò chơi lớp học và web app Tiểu học KNTT mới mỗi tuần hoặc nhắn góp ý học liệu.
                 </p>
               </div>
             </div>
 
-            <div className="flex flex-col items-start lg:items-end gap-3 shrink-0">
-              <Button asChild className="rounded-full px-5 font-bold">
-                <a
-                  href={siteConfig.fanpageUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  data-testid="footer-fanpage-link"
-                  aria-label="Kết nối Fanpage Facebook Thầy Khang Tiểu Học"
-                >
-                  <FacebookIcon className="size-4" />
-                  Kết nối Fanpage Thầy Khang Tiểu Học
-                </a>
-              </Button>
+            <div className="flex flex-col items-start lg:items-end gap-2.5 shrink-0">
+              <a
+                href={siteConfig.fanpageUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-testid="footer-fanpage-link"
+                aria-label="Kết nối Fanpage Facebook Thầy Khang Tiểu Học"
+                className="inline-flex h-10 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-gradient-to-b from-[#0095D9] to-[#0077B6] px-4 text-sm font-semibold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_2px_0_#00517D,0_6px_14px_-4px_rgba(0,119,182,0.32)] transition-[transform,background-image,box-shadow] duration-150 hover:from-[#0086C4] hover:to-[#006296] active:translate-y-[1px] active:scale-[0.985] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 dark:from-[#38BDF8] dark:to-[#00B0F0] dark:text-[#051828] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.45),0_2px_0_#00669E,0_6px_14px_-4px_rgba(0,176,240,0.35)]"
+              >
+                <FacebookIcon className="size-4" />
+                <span>Kết nối Fanpage Thầy Khang Tiểu Học</span>
+              </a>
 
               <div
                 data-testid="footer-theme-switcher"
@@ -179,6 +180,7 @@ function AppShell() {
                       <button
                         key={opt.value}
                         type="button"
+                        data-testid={`footer-theme-${opt.value}`}
                         onClick={() => setTheme(opt.value)}
                         aria-pressed={active}
                         className={cn(

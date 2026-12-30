@@ -97,10 +97,7 @@ export function PublicHubPage({ onRequireAuth, onBookmark, onOpenUpload }: Publi
 
   return (
     <div className="flex flex-col gap-4">
-      <PublicPortalHero
-        totalPublic={resources.length}
-        onOpenUpload={onOpenUpload}
-      />
+      <PublicPortalHero totalPublic={resources.length} />
 
       <div id="kho-hoc-lieu" className="scroll-mt-20 flex flex-col gap-4">
         <FilterBar
