@@ -21,13 +21,24 @@ interface ImageLightboxStageProps {
   title: string;
   imageRefs: string[];
   onDownload?: () => void;
-  /** Chế độ rút gọn cho ảnh chụp màn hình PPTX */
+  /** Chế độ rút gọn cho ảnh xem trước trò chơi */
   compact?: boolean;
+  /** Hiển thị nút Tải ảnh (mặc định true; ẩn ở học liệu loại Trò chơi) */
+  showDownload?: boolean;
+  /** Hiển thị nút Trình chiếu toàn màn hình (mặc định true; ẩn ở học liệu loại Trò chơi) */
+  showSlideshow?: boolean;
 }
 
 type BoardBg = "dark" | "light" | "grid";
 
-export function ImageLightboxStage({ title, imageRefs, onDownload, compact = false }: ImageLightboxStageProps) {
+export function ImageLightboxStage({
+  title,
+  imageRefs,
+  onDownload,
+  compact = false,
+  showDownload = true,
+  showSlideshow = true,
+}: ImageLightboxStageProps) {
   const urls = useResolvedUrls(imageRefs);
   const [index, setIndex] = useState(0);
   const [zoom, setZoom] = useState(100);
@@ -108,14 +119,14 @@ export function ImageLightboxStage({ title, imageRefs, onDownload, compact = fal
       } else if (e.key === "0") {
         e.preventDefault();
         resetView();
-      } else if ((e.key === "f" || e.key === "F") && !e.ctrlKey && !e.metaKey) {
+      } else if (showSlideshow && (e.key === "f" || e.key === "F") && !e.ctrlKey && !e.metaKey) {
         e.preventDefault();
         void toggleFullscreen();
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [urls.length, prev, next, zoomIn, zoomOut, resetView, toggleFullscreen]);
+  }, [urls.length, prev, next, zoomIn, zoomOut, resetView, toggleFullscreen, showSlideshow]);
 
   const handlePointerDown = (e: React.PointerEvent) => {
     if (zoom <= 100) return;
@@ -152,7 +163,12 @@ export function ImageLightboxStage({ title, imageRefs, onDownload, compact = fal
       )}
     >
       {/* Thanh công cụ Lightbox & Trình chiếu lớp học */}
-      <div className="flex flex-wrap items-center justify-between gap-2 bg-slate-900 px-3 py-2 text-white">
+      <div
+        className={cn(
+          "flex flex-wrap items-center gap-2 bg-slate-900 px-3 py-2 text-white",
+          !showDownload && !showSlideshow && urls.length <= 1 ? "justify-center sm:justify-between" : "justify-between",
+        )}
+      >
         <div className="flex items-center gap-1.5">
           <Button
             variant="ghost"
@@ -232,26 +248,32 @@ export function ImageLightboxStage({ title, imageRefs, onDownload, compact = fal
             </button>
           </div>
 
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={handleDownloadCurrent}
-            className="text-white hover:bg-white/15 hover:text-white"
-          >
-            <Download className="size-3.5" />
-            <span className="hidden sm:inline">Tải ảnh</span>
-          </Button>
+          {showDownload && (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={handleDownloadCurrent}
+              data-testid="lightbox-download-btn"
+              className="text-white hover:bg-white/15 hover:text-white"
+            >
+              <Download className="size-3.5" />
+              <span className="hidden sm:inline">Tải ảnh</span>
+            </Button>
+          )}
 
-          <Button
-            variant="amber"
-            size="sm"
-            onClick={toggleFullscreen}
-            title="Chế độ trình chiếu lớp học (phím F)"
-            className="rounded-lg font-bold"
-          >
-            {isFullscreen ? <Minimize2 className="size-3.5" /> : <Maximize2 className="size-3.5" />}
-            <span className="hidden sm:inline">{isFullscreen ? "Thoát chiếu" : "Trình chiếu"}</span>
-          </Button>
+          {showSlideshow && (
+            <Button
+              variant="amber"
+              size="sm"
+              onClick={toggleFullscreen}
+              data-testid="lightbox-slideshow-btn"
+              title="Chế độ trình chiếu lớp học (phím F)"
+              className="rounded-lg font-bold"
+            >
+              {isFullscreen ? <Minimize2 className="size-3.5" /> : <Maximize2 className="size-3.5" />}
+              <span className="hidden sm:inline">{isFullscreen ? "Thoát chiếu" : "Trình chiếu"}</span>
+            </Button>
+          )}
         </div>
       </div>
 

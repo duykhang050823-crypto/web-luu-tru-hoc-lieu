@@ -8,7 +8,6 @@ import {
   ExternalLink,
   Eye,
   FileText,
-  Gamepad2,
   HardDrive,
   Heart,
   Lock,
@@ -241,56 +240,52 @@ export function ResourceViewerModal({
       );
     }
 
-    /* 3. TRÒ CHƠI (PPTX / Drive / Canva / Game web tương tác) */
+    /* 3. TRÒ CHƠI (Ảnh xem trước gọn + duy nhất nút Mở link trò chơi) */
     if (resource.resource_type === "game") {
-      const hasWebGame = Boolean(
-        resource.external_url &&
-          !fileUrl &&
-          resource.gallery_urls.length === 0 &&
-          (resource.external_url.startsWith("/") || isSafeHttpUrl(resource.external_url)),
-      );
-      if (hasWebGame) {
-        const embedUrl = drivePreviewUrl(resource.external_url) ?? resource.external_url;
-        return renderSandboxIframe(embedUrl, "Chơi thử Trò chơi tương tác");
-      }
-
       const screenshots =
         resource.gallery_urls.length > 0 ? resource.gallery_urls : [resource.thumbnail_url].filter(Boolean);
+      const gameLink = resource.external_url.trim();
+      const hasValidGameLink = Boolean(gameLink && (gameLink.startsWith("/") || isSafeHttpUrl(gameLink)));
+
       return (
         <div className="flex flex-col gap-4">
-          <ImageLightboxStage
-            title={resource.title}
-            imageRefs={screenshots}
-            compact
-            onDownload={() => void repo.incrementCounter(resource.id, "downloads")}
-          />
+          {screenshots.length > 0 && (
+            <ImageLightboxStage
+              title={resource.title}
+              imageRefs={screenshots}
+              compact
+              showDownload={false}
+              showSlideshow={false}
+            />
+          )}
 
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-orange-200/80 dark:border-orange-900/50 bg-orange-50/70 dark:bg-orange-950/30 p-4">
-            <div className="min-w-0">
-              <div className="inline-flex items-center gap-1.5 text-sm font-bold text-foreground truncate">
-                <Gamepad2 className="size-4 text-orange-600 shrink-0" />
-                <span className="truncate">{resource.file_name || "Trò chơi lớp học Tiểu học"}</span>
-              </div>
-              <div className="text-xs text-muted-foreground mt-0.5">
-                {resource.file_size > 0 ? `Dung lượng: ${formatBytes(resource.file_size)} · ` : ""}
-                {resource.duration_minutes > 0 ? `Thời lượng gợi ý: ${resource.duration_minutes} phút · ` : ""}
-                Tải tệp trình chiếu PowerPoint hoặc mở liên kết để chơi ngay trên lớp.
-              </div>
-            </div>
-            <div className="flex flex-wrap items-center gap-2">
-              {fileUrl && (
-                <Button onClick={handleDownload} data-testid="download-material-btn" className="rounded-full">
-                  <Download className="size-4" /> Tải trò chơi
-                </Button>
-              )}
-              {isSafeHttpUrl(resource.external_url) && (
-                <Button variant="amber" asChild className="rounded-full">
-                  <a href={resource.external_url} target="_blank" rel="noopener noreferrer">
-                    <ExternalLink className="size-4" /> Mở link trò chơi
-                  </a>
-                </Button>
-              )}
-            </div>
+          <div
+            data-testid="game-action-bar"
+            className="flex items-center justify-center rounded-2xl border border-[#DCE8F2] dark:border-sky-400/18 bg-gradient-to-r from-[#F4F9FD] via-white to-[#F4F9FD] dark:from-[#122033]/80 dark:via-[#16273D]/90 dark:to-[#122033]/80 px-4 py-3.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.85)] dark:shadow-[inset_0_1px_0_rgba(56,189,248,0.12)]"
+          >
+            {hasValidGameLink ? (
+              <Button
+                variant="amber"
+                size="lg"
+                asChild
+                data-testid="open-game-link-btn"
+                className="w-full sm:w-auto min-w-[220px] rounded-full px-7 font-bold"
+              >
+                <a href={gameLink} target="_blank" rel="noopener noreferrer">
+                  <ExternalLink className="size-4" /> Mở link trò chơi
+                </a>
+              </Button>
+            ) : (
+              <Button
+                variant="outline"
+                size="lg"
+                disabled
+                data-testid="open-game-link-disabled"
+                className="w-full sm:w-auto min-w-[220px] rounded-full px-7 font-semibold opacity-70 cursor-not-allowed"
+              >
+                <ExternalLink className="size-4" /> Chưa có link trò chơi
+              </Button>
+            )}
           </div>
         </div>
       );
