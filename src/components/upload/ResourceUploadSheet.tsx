@@ -222,6 +222,8 @@ export function ResourceUploadSheet({ open, editing, onOpenChange, onSaved }: Re
     setMainFile(file);
   };
 
+  const isInteractiveLinkType = form.resource_type === "web_app" || form.resource_type === "game";
+
   const handleDrop = (e: React.DragEvent) => {
     e.preventDefault();
     setDragging(false);
@@ -229,7 +231,7 @@ export function ResourceUploadSheet({ open, editing, onOpenChange, onSaved }: Re
     if (files.length === 0) return;
     if (form.resource_type === "image") {
       addGalleryFiles(files);
-    } else if (form.resource_type === "web_app") {
+    } else if (isInteractiveLinkType) {
       handlePickThumb(files[0]);
     } else {
       handlePickMainFile(files[0]);
@@ -252,12 +254,16 @@ export function ResourceUploadSheet({ open, editing, onOpenChange, onSaved }: Re
       return;
     }
     if (
-      form.resource_type === "web_app" &&
+      isInteractiveLinkType &&
       form.external_url.trim() &&
       !form.external_url.trim().startsWith("/") &&
       !isSafeHttpUrl(form.external_url.trim())
     ) {
-      setError("Đường dẫn Web App phải bắt đầu bằng https:// hoặc http://.");
+      setError(
+        form.resource_type === "game"
+          ? "Đường dẫn Trò chơi phải bắt đầu bằng https:// hoặc http://."
+          : "Đường dẫn Web App phải bắt đầu bằng https:// hoặc http://.",
+      );
       return;
     }
 
@@ -314,22 +320,18 @@ export function ResourceUploadSheet({ open, editing, onOpenChange, onSaved }: Re
   const uploadHint =
     form.resource_type === "image"
       ? "PNG, JPG, WebP, SVG (tối đa 10 MB/ảnh · tự động tạo thumbnail nhẹ)"
-      : form.resource_type === "game"
-        ? "Nhận .pptx, .ppsx, .zip, .html (tối đa 50 MB)"
-        : form.resource_type === "khbd"
-          ? "Nhận .pdf, .docx, .xlsx chuẩn Công văn 2345 (tối đa 50 MB)"
-          : form.resource_type === "worksheet"
-            ? "Nhận .pdf, .docx hoặc ảnh phiếu A4 PNG/JPG/WebP (tối đa 50 MB)"
-            : "Nhận MP4, MP3, WAV, ZIP, PDF (tối đa 50 MB)";
+      : form.resource_type === "khbd"
+        ? "Nhận .pdf, .docx, .xlsx chuẩn Công văn 2345 (tối đa 50 MB)"
+        : form.resource_type === "worksheet"
+          ? "Nhận .pdf, .docx hoặc ảnh phiếu A4 PNG/JPG/WebP (tối đa 50 MB)"
+          : "Nhận MP4, MP3, WAV, ZIP, PDF (tối đa 50 MB)";
 
   const externalLinkLabel =
-    form.resource_type === "game"
-      ? "Hoặc gắn link trò chơi web / Canva / Google Drive (tùy chọn)"
-      : form.resource_type === "worksheet"
-        ? "Hoặc gắn link phiếu học tập / công cụ sinh phiếu (tùy chọn)"
-        : form.resource_type === "khbd"
-          ? "Hoặc gắn link Google Drive / Docs chia sẻ KHBD (tùy chọn)"
-          : "Hoặc gắn link YouTube / Google Drive / OneDrive (tùy chọn)";
+    form.resource_type === "worksheet"
+      ? "Hoặc gắn link phiếu học tập / công cụ sinh phiếu (tùy chọn)"
+      : form.resource_type === "khbd"
+        ? "Hoặc gắn link Google Drive / Docs chia sẻ KHBD (tùy chọn)"
+        : "Hoặc gắn link YouTube / Google Drive / OneDrive (tùy chọn)";
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
@@ -444,21 +446,37 @@ export function ResourceUploadSheet({ open, editing, onOpenChange, onSaved }: Re
 
             {/* 3. Tệp / liên kết theo loại học liệu */}
             <div className="rounded-2xl border border-border bg-muted/35 p-4 flex flex-col gap-3.5">
-              {form.resource_type === "web_app" && (
+              {isInteractiveLinkType && (
                 <div className="flex flex-col gap-1.5">
                   <Label htmlFor="up-url" className="inline-flex items-center gap-1.5">
-                    <Link2 className="size-4 text-primary" /> Đường dẫn Web App (Vercel, HTML5, GeoGebra…)
+                    <Link2 className="size-4 text-primary" />
+                    {form.resource_type === "game"
+                      ? "Đường dẫn Trò chơi (Vercel, HTML5, Cloudflare, Wordwall, Canva…)"
+                      : "Đường dẫn Web App (Vercel, HTML5, GeoGebra…)"}
                   </Label>
                   <Input
                     id="up-url"
-                    placeholder="https://... hoặc /demo-apps/bang-cuu-chuong.html"
+                    data-testid="upload-interactive-url"
+                    placeholder={
+                      form.resource_type === "game"
+                        ? "https://... (VD: link trò chơi Vercel, Wordwall, Canva, HTML5)"
+                        : "https://... hoặc /demo-apps/bang-cuu-chuong.html"
+                    }
                     value={form.external_url}
                     onChange={(e) => setForm((f) => ({ ...f, external_url: e.target.value }))}
                   />
+                  {editing &&
+                    form.resource_type === "game" &&
+                    !form.external_url.trim() &&
+                    editing.file_name && (
+                      <p className="text-xs text-muted-foreground">
+                        Bản ghi cũ đang đính kèm tệp <strong>{editing.file_name}</strong> — nhập đường dẫn Trò chơi ở trên để chạy trực tiếp trong khung Sandbox.
+                      </p>
+                    )}
                 </div>
               )}
 
-              {form.resource_type !== "web_app" && (
+              {!isInteractiveLinkType && (
                 <div
                   onDragOver={(e) => {
                     e.preventDefault();
@@ -520,7 +538,7 @@ export function ResourceUploadSheet({ open, editing, onOpenChange, onSaved }: Re
                 </div>
               )}
 
-              {form.resource_type !== "web_app" && form.resource_type !== "image" && (
+              {!isInteractiveLinkType && form.resource_type !== "image" && (
                 <div className="flex flex-col gap-1.5">
                   <Label htmlFor="up-ext" className="text-xs text-muted-foreground">
                     {externalLinkLabel}

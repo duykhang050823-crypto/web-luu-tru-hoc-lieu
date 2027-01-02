@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import {
   Bookmark,
   BookOpen,
@@ -11,11 +11,8 @@ import {
   HardDrive,
   Heart,
   Lock,
-  Maximize2,
-  Minimize2,
   Package,
   Printer,
-  RefreshCw,
   Share2,
   User,
 } from "lucide-react";
@@ -49,6 +46,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Separator } from "@/components/ui/primitives";
 import { ImageLightboxStage } from "@/components/viewer/ImageLightboxStage";
+import { InteractiveSandboxViewer } from "@/components/viewer/InteractiveSandboxViewer";
 
 interface ResourceViewerModalProps {
   resource: Resource | null;
@@ -67,9 +65,6 @@ export function ResourceViewerModal({
   onToggleLike,
   onBookmark,
 }: ResourceViewerModalProps) {
-  const [iframeKey, setIframeKey] = useState(0);
-  const [iframeFull, setIframeFull] = useState(false);
-  const iframeWrapRef = useRef<HTMLDivElement>(null);
   const viewedRef = useRef<string | null>(null);
 
   const fileUrl = useResolvedUrl(resource?.file_url);
@@ -82,15 +77,8 @@ export function ResourceViewerModal({
     }
     if (!open) {
       viewedRef.current = null;
-      setIframeFull(false);
     }
   }, [open, resource]);
-
-  useEffect(() => {
-    const onFs = () => setIframeFull(Boolean(document.fullscreenElement));
-    document.addEventListener("fullscreenchange", onFs);
-    return () => document.removeEventListener("fullscreenchange", onFs);
-  }, []);
 
   if (!resource) return null;
 
@@ -139,93 +127,21 @@ export function ResourceViewerModal({
     }
   };
 
-  const toggleAppFullscreen = async () => {
-    const el = iframeWrapRef.current;
-    if (!el) return;
-    try {
-      if (!document.fullscreenElement) {
-        await el.requestFullscreen();
-        setIframeFull(true);
-      } else {
-        await document.exitFullscreen();
-        setIframeFull(false);
-      }
-    } catch {
-      setIframeFull((v) => !v);
-    }
-  };
-
-  const renderSandboxIframe = (appUrl: string, label: string) => {
-    const validUrl = appUrl.startsWith("/") || isSafeHttpUrl(appUrl);
-    return (
-      <div
-        ref={iframeWrapRef}
-        className={cn(
-          "flex flex-col overflow-hidden rounded-2xl border border-border bg-slate-950",
-          iframeFull && !document.fullscreenElement && "fixed inset-0 z-[70] rounded-none border-0",
-        )}
-      >
-        <div className="flex flex-wrap items-center justify-between gap-2 bg-slate-900 px-3 py-2 text-white">
-          <div className="flex items-center gap-2 text-xs font-semibold text-[#38BDF8] truncate">
-            <span className="size-2 rounded-full bg-emerald-400 animate-pulse" />
-            <span className="truncate">{label}</span>
-          </div>
-          <div className="flex items-center gap-1.5">
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setIframeKey((k) => k + 1)}
-              className="text-white hover:bg-white/15 hover:text-white"
-            >
-              <RefreshCw className="size-3.5" /> Tải lại
-            </Button>
-            {validUrl && (
-              <Button variant="ghost" size="sm" asChild className="text-white hover:bg-white/15 hover:text-white">
-                <a href={appUrl} target="_blank" rel="noopener noreferrer">
-                  <ExternalLink className="size-3.5" /> Mở tab mới
-                </a>
-              </Button>
-            )}
-            <Button
-              variant="amber"
-              size="sm"
-              onClick={toggleAppFullscreen}
-              data-testid="webapp-fullscreen-btn"
-              className="rounded-lg font-bold"
-            >
-              {iframeFull ? <Minimize2 className="size-3.5" /> : <Maximize2 className="size-3.5" />}
-              {iframeFull ? "Thu nhỏ" : "Toàn màn hình"}
-            </Button>
-          </div>
-        </div>
-
-        {validUrl ? (
-          <iframe
-            key={iframeKey}
-            src={appUrl}
-            title={resource.title}
-            data-testid="webapp-iframe"
-            sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-pointer-lock allow-downloads"
-            referrerPolicy="no-referrer"
-            allowFullScreen
-            className={cn("w-full border-0 bg-white", iframeFull ? "flex-1" : "h-[430px] sm:h-[520px]")}
-          />
-        ) : (
-          <div className="flex h-64 flex-col items-center justify-center gap-2 text-slate-300 p-6 text-center">
-            <p className="text-sm">Chưa có đường dẫn hợp lệ để chạy thử.</p>
-          </div>
-        )}
-      </div>
-    );
-  };
-
   const renderStage = () => {
     /* 1. WEB APP */
     if (resource.resource_type === "web_app") {
-      return renderSandboxIframe(resource.external_url || fileUrl, "Khung chạy thử Web App an toàn (Sandbox)");
+      const appUrl = resource.external_url.trim() || (ext === "html" ? fileUrl : "");
+      return (
+        <InteractiveSandboxViewer
+          title={resource.title}
+          url={appUrl}
+          kind="web_app"
+          thumbnailUrl={thumbUrl}
+        />
+      );
     }
 
-    /* 2. TRANH ẢNH */
+    /* 2. TRANH ẢNH (giữ nguyên Lightbox có Tải ảnh & Trình chiếu) */
     if (resource.resource_type === "image") {
       const imgs =
         resource.gallery_urls.length > 0
@@ -240,54 +156,17 @@ export function ResourceViewerModal({
       );
     }
 
-    /* 3. TRÒ CHƠI (Ảnh xem trước gọn + duy nhất nút Mở link trò chơi) */
+    /* 3. TRÒ CHƠI (đồng bộ 100% khung chạy thử Sandbox giống Web App) */
     if (resource.resource_type === "game") {
-      const screenshots =
-        resource.gallery_urls.length > 0 ? resource.gallery_urls : [resource.thumbnail_url].filter(Boolean);
-      const gameLink = resource.external_url.trim();
-      const hasValidGameLink = Boolean(gameLink && (gameLink.startsWith("/") || isSafeHttpUrl(gameLink)));
-
+      const rawUrl = resource.external_url.trim();
+      const gameUrl = rawUrl ? (drivePreviewUrl(rawUrl) ?? rawUrl) : ext === "html" ? fileUrl : "";
       return (
-        <div className="flex flex-col gap-4">
-          {screenshots.length > 0 && (
-            <ImageLightboxStage
-              title={resource.title}
-              imageRefs={screenshots}
-              compact
-              showDownload={false}
-              showSlideshow={false}
-            />
-          )}
-
-          <div
-            data-testid="game-action-bar"
-            className="flex items-center justify-center rounded-2xl border border-[#DCE8F2] dark:border-sky-400/18 bg-gradient-to-r from-[#F4F9FD] via-white to-[#F4F9FD] dark:from-[#122033]/80 dark:via-[#16273D]/90 dark:to-[#122033]/80 px-4 py-3.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.85)] dark:shadow-[inset_0_1px_0_rgba(56,189,248,0.12)]"
-          >
-            {hasValidGameLink ? (
-              <Button
-                variant="amber"
-                size="lg"
-                asChild
-                data-testid="open-game-link-btn"
-                className="w-full sm:w-auto min-w-[220px] rounded-full px-7 font-bold"
-              >
-                <a href={gameLink} target="_blank" rel="noopener noreferrer">
-                  <ExternalLink className="size-4" /> Mở link trò chơi
-                </a>
-              </Button>
-            ) : (
-              <Button
-                variant="outline"
-                size="lg"
-                disabled
-                data-testid="open-game-link-disabled"
-                className="w-full sm:w-auto min-w-[220px] rounded-full px-7 font-semibold opacity-70 cursor-not-allowed"
-              >
-                <ExternalLink className="size-4" /> Chưa có link trò chơi
-              </Button>
-            )}
-          </div>
-        </div>
+        <InteractiveSandboxViewer
+          title={resource.title}
+          url={gameUrl}
+          kind="game"
+          thumbnailUrl={thumbUrl}
+        />
       );
     }
 
@@ -636,11 +515,13 @@ export function ResourceViewerModal({
             <span className="inline-flex items-center gap-1">
               <Eye className="size-3.5" /> {formatCount(resource.views_count)} lượt xem
             </span>
-            {resource.downloads_count > 0 && (
-              <span className="inline-flex items-center gap-1">
-                <Download className="size-3.5" /> {formatCount(resource.downloads_count)} lượt tải
-              </span>
-            )}
+            {resource.downloads_count > 0 &&
+              resource.resource_type !== "web_app" &&
+              resource.resource_type !== "game" && (
+                <span className="inline-flex items-center gap-1">
+                  <Download className="size-3.5" /> {formatCount(resource.downloads_count)} lượt tải
+                </span>
+              )}
             <span className="inline-flex items-center gap-1">
               <User className="size-3.5" /> {resource.author_name}
             </span>

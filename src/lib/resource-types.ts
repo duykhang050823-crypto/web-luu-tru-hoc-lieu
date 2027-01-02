@@ -39,9 +39,10 @@ export const RESOURCE_TYPES: ResourceTypeDef[] = [
     value: "game",
     label: "Trò chơi",
     badge: "Trò chơi",
-    description: "Trò chơi lớp học (.pptx, .ppsx, Google Drive, Canva hoặc link game tương tác).",
+    description:
+      "Trò chơi tương tác chơi trực tiếp trong khung Sandbox an toàn (Vercel, HTML5, Wordwall, Canva…), hỗ trợ tải lại, mở tab mới và toàn màn hình trên lớp.",
     icon: Gamepad2,
-    action: "Chơi / Tải",
+    action: "Chơi ngay",
     badgeClass: "bg-orange-600 text-white",
     softClass: "bg-orange-50 text-orange-800 border-orange-200 dark:bg-orange-950/60 dark:text-orange-200 dark:border-orange-800",
   },
