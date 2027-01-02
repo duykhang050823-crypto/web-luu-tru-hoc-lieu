@@ -6,7 +6,7 @@ import {
   normalizeGmail,
   translateAuthError,
 } from "@/lib/auth";
-import { clampGrade, FIXED_LEVEL, FIXED_TEXTBOOK_SERIES } from "@/lib/curriculum";
+import { FIXED_LEVEL, FIXED_TEXTBOOK_SERIES, normalizeGrades, normalizeSubjects } from "@/lib/curriculum";
 import { createThumbnail, effectiveMime, safeStorageName, validateImage, validateMaterial } from "@/lib/files";
 import { normalizeResourceType } from "@/lib/resource-types";
 import { slugify } from "@/lib/vietnamese";
@@ -24,18 +24,25 @@ const DEFAULT_THUMB_BY_TYPE: Record<Resource["resource_type"], string> = {
   other: "/seed/covers/the-chu-cai-va-van-tieng-viet-1.svg",
 };
 
-interface ResourceRow extends Omit<Resource, "author_name"> {
+interface ResourceRow extends Omit<Resource, "author_name" | "grades" | "subjects"> {
+  grades?: number[] | null;
+  subjects?: string[] | null;
   profiles?: { full_name: string } | { full_name: string }[] | null;
 }
 
 function mapResource(row: ResourceRow): Resource {
   const prof = Array.isArray(row.profiles) ? row.profiles[0] : row.profiles;
   const { profiles: _p, ...rest } = row;
+  const grades = normalizeGrades(rest.grades, Number(rest.grade) || 3);
+  const subjects = normalizeSubjects(rest.subjects, rest.subject);
   return {
     ...rest,
     resource_type: normalizeResourceType(String(rest.resource_type)),
     level: FIXED_LEVEL,
-    grade: clampGrade(Number(rest.grade) || 3),
+    grade: grades[0],
+    grades,
+    subject: subjects[0],
+    subjects,
     textbook_series: FIXED_TEXTBOOK_SERIES,
     author_name: prof?.full_name || "Giáo viên",
     gallery_urls: Array.isArray(rest.gallery_urls) ? rest.gallery_urls : [],
@@ -323,6 +330,16 @@ export class SupabaseRepository implements Repository {
       file_size = files.gallery?.[0]?.size || 0;
     }
 
+    const grades = normalizeGrades(input.grades, input.grade);
+    const subjects = normalizeSubjects(input.subjects, input.subject);
+    const normalizedInput: ResourceInput = {
+      ...input,
+      grade: grades[0],
+      grades,
+      subject: subjects[0],
+      subjects,
+    };
+
     const slug = `${slugify(input.title) || "hoc-lieu"}-${uid().slice(0, 6)}`;
     const payload = {
       owner_id: user.id,
@@ -333,8 +350,10 @@ export class SupabaseRepository implements Repository {
       resource_type: input.resource_type,
       visibility: input.visibility,
       level: FIXED_LEVEL,
-      grade: clampGrade(input.grade),
-      subject: input.subject,
+      grade: grades[0],
+      grades,
+      subject: subjects[0],
+      subjects,
       textbook_series: FIXED_TEXTBOOK_SERIES,
       chapter: input.chapter.trim(),
       lesson: input.lesson.trim(),
@@ -347,7 +366,7 @@ export class SupabaseRepository implements Repository {
       duration_minutes: Math.max(0, Number(input.duration_minutes) || 0),
       tags: input.tags.map((t) => t.trim()).filter(Boolean),
       is_free: input.is_free,
-      search_text: buildSearchText(input, user.profile.full_name),
+      search_text: buildSearchText(normalizedInput, user.profile.full_name),
     };
     const { data, error } = await this.sb.from("resources").insert(payload).select("*, profiles!owner_id(full_name)").single();
     if (error) throw new RepoError(error.message, "network");
@@ -390,6 +409,16 @@ export class SupabaseRepository implements Repository {
       file_size = files.mainFile.size;
     }
 
+    const grades = normalizeGrades(input.grades, input.grade);
+    const subjects = normalizeSubjects(input.subjects, input.subject);
+    const normalizedInput: ResourceInput = {
+      ...input,
+      grade: grades[0],
+      grades,
+      subject: subjects[0],
+      subjects,
+    };
+
     const { data, error } = await this.sb
       .from("resources")
       .update({
@@ -399,8 +428,10 @@ export class SupabaseRepository implements Repository {
         resource_type: input.resource_type,
         visibility: input.visibility,
         level: FIXED_LEVEL,
-        grade: clampGrade(input.grade),
-        subject: input.subject,
+        grade: grades[0],
+        grades,
+        subject: subjects[0],
+        subjects,
         textbook_series: FIXED_TEXTBOOK_SERIES,
         chapter: input.chapter.trim(),
         lesson: input.lesson.trim(),
@@ -413,7 +444,7 @@ export class SupabaseRepository implements Repository {
         duration_minutes: Math.max(0, Number(input.duration_minutes) || 0),
         tags: input.tags.map((t) => t.trim()).filter(Boolean),
         is_free: input.is_free,
-        search_text: buildSearchText(input, user.profile.full_name),
+        search_text: buildSearchText(normalizedInput, user.profile.full_name),
       })
       .eq("id", id)
       .select("*, profiles!owner_id(full_name)")

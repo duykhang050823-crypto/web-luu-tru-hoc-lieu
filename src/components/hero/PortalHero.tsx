@@ -13,7 +13,7 @@ export function PublicPortalHero({ totalPublic }: PublicPortalHeroProps) {
     <section
       aria-label="Giới thiệu Kho Học Liệu Số Thầy Khang Tiểu Học"
       data-testid="public-portal-hero"
-      className="relative overflow-hidden rounded-2xl border border-[#D8E3EC] dark:border-sky-400/16 bg-gradient-to-r from-white via-[#F8FBFE] to-[#F0F7FC] dark:from-[#111C2C] dark:via-[#132134] dark:to-[#16253A] px-6 py-4 sm:px-8 sm:py-5 card-3d"
+      className="relative overflow-hidden rounded-2xl border border-[#D8E3EC] dark:border-sky-400/16 bg-gradient-to-r from-white via-[#F8FBFE] to-[#F0F7FC] dark:from-[#111C2C] dark:via-[#132134] dark:to-[#16253A] px-5 py-3.5 sm:px-7 sm:py-4 card-3d"
     >
       {/* Điểm sáng lam – xám cực dịu trang trí góc */}
       <div
@@ -27,7 +27,7 @@ export function PublicPortalHero({ totalPublic }: PublicPortalHeroProps) {
 
       <div className="relative grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_310px] items-center gap-5 lg:gap-10">
         {/* Cột nội dung dịu mắt, nhịp nhàng 3 tầng — chỉ giữ nút Theo dõi Fanpage */}
-        <div className="space-y-2.5 min-w-0">
+        <div className="space-y-2 min-w-0">
           {/* Tầng 1: Badge phạm vi + Pill thống kê dịu nhẹ */}
           <div className="flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-[#CBE8FA] bg-[#EAF6FD] px-2.5 py-0.5 text-xs font-medium text-[#0369A1] dark:border-sky-400/25 dark:bg-sky-500/15 dark:text-sky-200">
@@ -76,10 +76,10 @@ export function PublicPortalHero({ totalPublic }: PublicPortalHeroProps) {
           </div>
         </div>
 
-        {/* Khung cảnh 3D hòa nền mượt với thẻ Hero */}
+        {/* Khung cảnh 3D hòa nền mượt với thẻ Hero (giữ tổng chiều cao Hero desktop <= 172px) */}
         <Hero3DCanvas
           variant="public"
-          className="h-[108px] md:h-[124px] lg:h-[138px] w-full lg:w-[310px] shrink-0 !border-[#DCE8F2]/80 dark:!border-sky-400/14 !bg-gradient-to-br !from-[#EAF5FC]/70 !via-[#F3F8FC]/65 !to-[#E8F2FA]/75 dark:!from-[#0F1E32]/75 dark:!via-[#122236]/70 dark:!to-[#16283E]/75 !shadow-none"
+          className="h-[106px] md:h-[122px] lg:h-[130px] w-full lg:w-[310px] shrink-0 !border-[#DCE8F2]/80 dark:!border-sky-400/14 !bg-gradient-to-br !from-[#EAF5FC]/70 !via-[#F3F8FC]/65 !to-[#E8F2FA]/75 dark:!from-[#0F1E32]/75 dark:!via-[#122236]/70 dark:!to-[#16283E]/75 !shadow-none"
         />
       </div>
     </section>

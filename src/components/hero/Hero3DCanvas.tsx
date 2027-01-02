@@ -50,6 +50,9 @@ export function Hero3DCanvas({ variant = "public", className }: Hero3DCanvasProp
   const [reducedMotion, setReducedMotion] = useState(() =>
     typeof window !== "undefined" ? window.matchMedia("(prefers-reduced-motion: reduce)").matches : false,
   );
+  const [isDesktop, setIsDesktop] = useState(() =>
+    typeof window !== "undefined" ? window.matchMedia("(min-width: 768px)").matches : true,
+  );
   const [webglReady, setWebglReady] = useState<boolean | null>(null);
   const [contextLost, setContextLost] = useState(false);
   const [inView, setInView] = useState(true);
@@ -60,9 +63,15 @@ export function Hero3DCanvas({ variant = "public", className }: Hero3DCanvasProp
   useEffect(() => {
     setWebglReady(detectWebGLSupport());
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const dq = window.matchMedia("(min-width: 768px)");
     const onMq = () => setReducedMotion(mq.matches);
+    const onDq = () => setIsDesktop(dq.matches);
     mq.addEventListener("change", onMq);
-    return () => mq.removeEventListener("change", onMq);
+    dq.addEventListener("change", onDq);
+    return () => {
+      mq.removeEventListener("change", onMq);
+      dq.removeEventListener("change", onDq);
+    };
   }, []);
 
   // Tự động tạm dừng vòng render khi cuộn khỏi khung nhìn
@@ -121,6 +130,7 @@ export function Hero3DCanvas({ variant = "public", className }: Hero3DCanvasProp
               variant={variant}
               isDark={resolved === "dark"}
               active={inView && tabVisible}
+              enablePost={isDesktop && !reducedMotion}
               pointerRef={pointerRef}
               onContextLost={() => setContextLost(true)}
             />

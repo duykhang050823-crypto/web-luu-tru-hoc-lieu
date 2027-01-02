@@ -21,7 +21,15 @@ import {
   User,
 } from "lucide-react";
 import { toast } from "sonner";
-import { FIXED_LEVEL, FIXED_TEXTBOOK_SERIES, FIXED_TEXTBOOK_SHORT, subjectColor, subjectLabel } from "@/lib/curriculum";
+import {
+  FIXED_LEVEL,
+  FIXED_TEXTBOOK_SERIES,
+  FIXED_TEXTBOOK_SHORT,
+  normalizeGrades,
+  normalizeSubjects,
+  subjectColor,
+  subjectLabel,
+} from "@/lib/curriculum";
 import {
   drivePreviewUrl,
   fileExtension,
@@ -561,10 +569,39 @@ export function ResourceViewerModal({
                 <Lock className="size-3" /> Chỉ mình tôi
               </Badge>
             )}
-            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
-              <span className="size-2 rounded-full" style={{ backgroundColor: subjectColor(resource.subject) }} />
-              {FIXED_LEVEL} · Lớp {resource.grade} · {subjectLabel(resource.subject)} · {FIXED_TEXTBOOK_SHORT}
-            </span>
+            {(() => {
+              const allGrades = normalizeGrades(resource.grades, resource.grade);
+              const allSubjects = normalizeSubjects(resource.subjects, resource.subject);
+              return (
+                <div className="flex flex-wrap items-center gap-1.5 text-xs">
+                  <span className="font-semibold text-muted-foreground">
+                    {FIXED_LEVEL} · {FIXED_TEXTBOOK_SHORT}
+                  </span>
+                  <span className="text-border">·</span>
+                  <span className="inline-flex flex-wrap items-center gap-1" data-testid="viewer-grades-list">
+                    {allGrades.map((g) => (
+                      <Badge key={g} variant="secondary" className="px-2 py-0.5 text-[11px] font-semibold">
+                        Lớp {g}
+                      </Badge>
+                    ))}
+                  </span>
+                  <span className="inline-flex flex-wrap items-center gap-1" data-testid="viewer-subjects-list">
+                    {allSubjects.map((s) => (
+                      <span
+                        key={s}
+                        className="inline-flex items-center gap-1 rounded-full border border-border/80 bg-card px-2 py-0.5 text-[11px] font-semibold text-foreground/90"
+                      >
+                        <span
+                          className="size-2 rounded-full shrink-0"
+                          style={{ backgroundColor: subjectColor(s) }}
+                        />
+                        {subjectLabel(s)}
+                      </span>
+                    ))}
+                  </span>
+                </div>
+              );
+            })()}
           </div>
           <DialogTitle className="text-xl sm:text-2xl mt-1">{resource.title}</DialogTitle>
           <DialogDescription className="text-sm leading-relaxed">{resource.description}</DialogDescription>
@@ -637,6 +674,26 @@ export function ResourceViewerModal({
 
           <div className="rounded-2xl bg-muted/60 p-4 text-xs flex flex-col gap-2 border border-border/60">
             <div className="font-display text-sm font-bold text-foreground mb-0.5">Thông tin bài học</div>
+            <div className="flex flex-wrap items-center gap-1">
+              <span className="text-muted-foreground mr-0.5">Lớp:</span>
+              {normalizeGrades(resource.grades, resource.grade).map((g) => (
+                <Badge key={g} variant="secondary" className="px-2 py-0 text-[11px] font-semibold">
+                  Lớp {g}
+                </Badge>
+              ))}
+            </div>
+            <div className="flex flex-wrap items-center gap-1">
+              <span className="text-muted-foreground mr-0.5">Môn:</span>
+              {normalizeSubjects(resource.subjects, resource.subject).map((s) => (
+                <span
+                  key={s}
+                  className="inline-flex items-center gap-1 rounded-full border border-border/70 bg-card px-2 py-0 text-[11px] font-semibold text-foreground"
+                >
+                  <span className="size-1.5 rounded-full" style={{ backgroundColor: subjectColor(s) }} />
+                  {subjectLabel(s)}
+                </span>
+              ))}
+            </div>
             <div>
               <span className="text-muted-foreground">Bộ sách:</span>{" "}
               <strong className="text-foreground">{FIXED_TEXTBOOK_SERIES}</strong>

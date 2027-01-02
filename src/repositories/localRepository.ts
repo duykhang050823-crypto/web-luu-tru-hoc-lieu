@@ -1,6 +1,6 @@
 import { siteConfig } from "@/config/site";
 import { GMAIL_INVALID_MESSAGE, isValidGmail, normalizeGmail } from "@/lib/auth";
-import { clampGrade, FIXED_LEVEL, FIXED_TEXTBOOK_SERIES } from "@/lib/curriculum";
+import { FIXED_LEVEL, FIXED_TEXTBOOK_SERIES, normalizeGrades, normalizeSubjects } from "@/lib/curriculum";
 import { normalizeResourceType } from "@/lib/resource-types";
 import {
   DEMO_USER_ID,
@@ -42,7 +42,22 @@ import type {
 } from "@/types";
 
 const SESSION_KEY = "khls-demo-session";
-const SEED_VERSION = 4;
+const SEED_VERSION = 5;
+
+function normalizeResourceRecord(r: Resource): Resource {
+  const grades = normalizeGrades(r.grades, Number(r.grade) || 3);
+  const subjects = normalizeSubjects(r.subjects, r.subject);
+  return {
+    ...r,
+    resource_type: normalizeResourceType(String(r.resource_type)),
+    level: FIXED_LEVEL,
+    textbook_series: FIXED_TEXTBOOK_SERIES,
+    grade: grades[0],
+    grades,
+    subject: subjects[0],
+    subjects,
+  };
+}
 
 interface StoredUser extends Profile {
   password_hash: string;
@@ -128,13 +143,7 @@ export class LocalRepository implements Repository {
       const userCreated = existing
         .filter((r) => !seedIds.has(r.id))
         .map((r) => {
-          const normalized: Resource = {
-            ...r,
-            resource_type: normalizeResourceType(String(r.resource_type)),
-            level: FIXED_LEVEL,
-            textbook_series: FIXED_TEXTBOOK_SERIES,
-            grade: clampGrade(Number(r.grade) || 3),
-          };
+          const normalized = normalizeResourceRecord(r);
           return { ...normalized, search_text: buildSearchText(normalized, normalized.author_name) };
         });
       await idbPutMany("resources", [...SEED_RESOURCES, ...userCreated]);
@@ -349,22 +358,25 @@ export class LocalRepository implements Repository {
   async listPublicResources(): Promise<Resource[]> {
     await this.ensureSeeded();
     const all = await idbGetAll<Resource>("resources");
-    return all.filter((r) => r.visibility === "public").sort((a, b) => b.created_at.localeCompare(a.created_at));
+    return all
+      .filter((r) => r.visibility === "public")
+      .map(normalizeResourceRecord)
+      .sort((a, b) => b.created_at.localeCompare(a.created_at));
   }
 
   async listMyResources(): Promise<Resource[]> {
     const user = await this.requireUser();
     const mine = await idbGetAllByIndex<Resource>("resources", "owner_id", user.id);
-    return mine.sort((a, b) => b.created_at.localeCompare(a.created_at));
+    return mine.map(normalizeResourceRecord).sort((a, b) => b.created_at.localeCompare(a.created_at));
   }
 
   async getResourceBySlug(slug: string): Promise<Resource | null> {
     await this.ensureSeeded();
     const item = await idbGetByIndex<Resource>("resources", "slug", slug);
     if (!item) return null;
-    if (item.visibility === "public") return item;
+    if (item.visibility === "public") return normalizeResourceRecord(item);
     const cur = await this.getCurrentUser();
-    if (cur && cur.id === item.owner_id) return item;
+    if (cur && cur.id === item.owner_id) return normalizeResourceRecord(item);
     return null;
   }
 
@@ -439,7 +451,16 @@ export class LocalRepository implements Repository {
   async createResource(input: ResourceInput, files: ResourceUploadFiles): Promise<Resource> {
     const user = await this.requireUser();
     if (!input.title.trim()) throw new RepoError("Vui lòng nhập tiêu đề học liệu.", "validation");
-    const media = await this.processUploads(input, files);
+    const grades = normalizeGrades(input.grades, input.grade);
+    const subjects = normalizeSubjects(input.subjects, input.subject);
+    const normalizedInput: ResourceInput = {
+      ...input,
+      grade: grades[0],
+      grades,
+      subject: subjects[0],
+      subjects,
+    };
+    const media = await this.processUploads(normalizedInput, files);
     const now = new Date().toISOString();
     const res: Resource = {
       id: uid(),
@@ -452,8 +473,10 @@ export class LocalRepository implements Repository {
       resource_type: input.resource_type,
       visibility: input.visibility,
       level: FIXED_LEVEL,
-      grade: clampGrade(input.grade),
-      subject: input.subject,
+      grade: grades[0],
+      grades,
+      subject: subjects[0],
+      subjects,
       textbook_series: FIXED_TEXTBOOK_SERIES,
       chapter: input.chapter.trim(),
       lesson: input.lesson.trim(),
@@ -468,7 +491,7 @@ export class LocalRepository implements Repository {
       created_at: now,
       updated_at: now,
       ...media,
-      search_text: buildSearchText(input, user.profile.full_name),
+      search_text: buildSearchText(normalizedInput, user.profile.full_name),
     };
     await idbPut("resources", res);
     return res;
@@ -480,7 +503,16 @@ export class LocalRepository implements Repository {
     if (!existing) throw new RepoError("Không tìm thấy học liệu.", "not_found");
     if (existing.owner_id !== user.id) throw new RepoError("Bạn không có quyền sửa học liệu này.", "forbidden");
 
-    const media = await this.processUploads(input, files, existing);
+    const grades = normalizeGrades(input.grades, input.grade);
+    const subjects = normalizeSubjects(input.subjects, input.subject);
+    const normalizedInput: ResourceInput = {
+      ...input,
+      grade: grades[0],
+      grades,
+      subject: subjects[0],
+      subjects,
+    };
+    const media = await this.processUploads(normalizedInput, files, existing);
     const updated: Resource = {
       ...existing,
       title: input.title.trim(),
@@ -489,8 +521,10 @@ export class LocalRepository implements Repository {
       resource_type: input.resource_type,
       visibility: input.visibility,
       level: FIXED_LEVEL,
-      grade: clampGrade(input.grade),
-      subject: input.subject,
+      grade: grades[0],
+      grades,
+      subject: subjects[0],
+      subjects,
       textbook_series: FIXED_TEXTBOOK_SERIES,
       chapter: input.chapter.trim(),
       lesson: input.lesson.trim(),
@@ -500,7 +534,7 @@ export class LocalRepository implements Repository {
       is_free: input.is_free,
       ...media,
       updated_at: new Date().toISOString(),
-      search_text: buildSearchText(input, existing.author_name),
+      search_text: buildSearchText(normalizedInput, existing.author_name),
     };
     await idbPut("resources", updated);
     return updated;
@@ -636,7 +670,7 @@ export class LocalRepository implements Repository {
     const out: Resource[] = [];
     for (const it of items.sort((a, b) => b.added_at.localeCompare(a.added_at))) {
       const r = await idbGet<Resource>("resources", it.resource_id);
-      if (r && (r.visibility === "public" || r.owner_id === user.id)) out.push(r);
+      if (r && (r.visibility === "public" || r.owner_id === user.id)) out.push(normalizeResourceRecord(r));
     }
     return out;
   }
@@ -715,11 +749,15 @@ export class LocalRepository implements Repository {
       const blob = await dataUrlToBlob(f.dataUrl);
       await idbPut<StoredFile>("files", { id, name: f.name, type: f.type, blob });
     }
-    const remappedRes = payload.resources.map((r) => ({
-      ...r,
-      owner_id: user.id,
-      author_name: user.profile.full_name,
-    }));
+    const remappedRes = payload.resources.map((r) => {
+      const norm = normalizeResourceRecord(r);
+      return {
+        ...norm,
+        owner_id: user.id,
+        author_name: user.profile.full_name,
+        search_text: buildSearchText(norm, user.profile.full_name),
+      };
+    });
     await idbPutMany("resources", remappedRes);
     const remappedCols = (payload.collections ?? []).map((c) => ({ ...c, user_id: user.id }));
     await idbPutMany("collections", remappedCols);

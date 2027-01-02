@@ -18,7 +18,9 @@ export interface Resource {
   visibility: Visibility;
   level: Level;
   grade: Grade;
+  grades: Grade[];
   subject: string;
+  subjects: string[];
   textbook_series: TextbookSeries;
   chapter: string;
   lesson: string;
@@ -77,7 +79,9 @@ export interface ResourceInput {
   resource_type: ResourceType;
   visibility: Visibility;
   grade: Grade;
+  grades: Grade[];
   subject: string;
+  subjects: string[];
   chapter: string;
   lesson: string;
   external_url: string;

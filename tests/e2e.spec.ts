@@ -81,7 +81,7 @@ test.describe("Kho Học Liệu Số Tiểu Học (KNTTVCS) – Kiểm thử E2E
     expect(errors).toEqual([]);
   });
 
-  test("2. Đăng học liệu loại Phiếu học tập (Lớp 3 – Toán) & Trò chơi (Lớp 4 – Khoa học) ở chế độ Demo", async ({
+  test("2. Đăng & lọc học liệu nhiều Lớp + nhiều Môn (Multi-select Chip Picker) ở chế độ Demo", async ({
     page,
   }) => {
     const errors = attachErrorCollector(page);
@@ -101,25 +101,55 @@ test.describe("Kho Học Liệu Số Tiểu Học (KNTTVCS) – Kiểm thử E2E
     await page.getByTestId("signin-submit").click();
     await expect(page.getByRole("link", { name: "Kho của tôi" })).toBeVisible();
 
-    // Tạo 1 Phiếu học tập (Lớp 3 – Toán)
+    // Mở form Đăng học liệu mới
     await page.getByRole("button", { name: "Đăng học liệu mới" }).click();
     await selectRadixOption(page, "Chọn loại học liệu", "Phiếu học tập");
-    await selectRadixOption(page, "Chọn lớp Tiểu học", "Lớp 3");
-    await selectRadixOption(page, "Chọn môn học Tiểu học", /^Toán$/);
-    await page.getByLabel("Tiêu đề học liệu *").fill("Phiếu học tập Toán 3 – Ôn bảng nhân 6");
-    await page.getByTestId("upload-submit").click();
-    await expect(page.getByTestId("upload-sheet")).toBeHidden();
-    await expect(page.getByRole("heading", { name: "Phiếu học tập Toán 3 – Ôn bảng nhân 6" })).toBeVisible();
 
-    // Tạo 1 Trò chơi (Lớp 4 – Khoa học)
-    await page.getByRole("button", { name: "Đăng học liệu mới" }).click();
-    await selectRadixOption(page, "Chọn loại học liệu", "Trò chơi");
-    await selectRadixOption(page, "Chọn lớp Tiểu học", "Lớp 4");
-    await selectRadixOption(page, "Chọn môn học Tiểu học", /^Khoa học$/);
-    await page.getByLabel("Tiêu đề học liệu *").fill("Trò chơi Khoa học 4 – Giải cứu dòng sông");
+    // Kiểm tra validation khi bỏ chọn hết Lớp
+    await page.getByLabel("Tiêu đề học liệu *").fill("Phiếu liên môn Toán – Tiếng Việt Lớp 1–2");
+    await page.getByTestId("grades-clear-all").click();
+    await page.getByTestId("upload-submit").click();
+    await expect(page.getByRole("alert")).toContainText("tối thiểu 1 lớp");
+
+    // Chọn nhiều Lớp: Lớp 1 + Lớp 2
+    await page.getByTestId("grade-chip-1").click();
+    await page.getByTestId("grade-chip-2").click();
+    await expect(page.getByTestId("grades-summary")).toContainText("Lớp 1, Lớp 2");
+
+    // Chọn nhiều Môn: Toán (đang chọn sẵn) + Tiếng Việt
+    await page.getByTestId("subject-chip-tieng-viet").click();
+    await expect(page.getByTestId("subjects-summary")).toContainText("Toán, Tiếng Việt");
+
     await page.getByTestId("upload-submit").click();
     await expect(page.getByTestId("upload-sheet")).toBeHidden();
-    await expect(page.getByRole("heading", { name: "Trò chơi Khoa học 4 – Giải cứu dòng sông" })).toBeVisible();
+
+    // Xác nhận thẻ hiển thị gọn gàng "Toán · Tiếng Việt · Lớp 1–2"
+    const newCard = page.locator("article, [role='article']").filter({
+      hasText: "Phiếu liên môn Toán – Tiếng Việt Lớp 1–2",
+    });
+    await expect(newCard.first()).toBeVisible();
+    await expect(newCard.first().getByTestId("card-curriculum-meta")).toHaveText("Toán · Tiếng Việt · Lớp 1–2");
+
+    // Lọc theo Lớp 1 -> thấy học liệu
+    await selectRadixOption(page, "Lọc theo lớp", "Lớp 1");
+    await expect(page.getByRole("heading", { name: "Phiếu liên môn Toán – Tiếng Việt Lớp 1–2" })).toBeVisible();
+
+    // Lọc theo Lớp 2 -> vẫn thấy học liệu
+    await selectRadixOption(page, "Lọc theo lớp", "Lớp 2");
+    await expect(page.getByRole("heading", { name: "Phiếu liên môn Toán – Tiếng Việt Lớp 1–2" })).toBeVisible();
+
+    // Lọc theo Môn Tiếng Việt -> vẫn thấy học liệu
+    await selectRadixOption(page, "Lọc theo môn học", "Tiếng Việt");
+    await expect(page.getByRole("heading", { name: "Phiếu liên môn Toán – Tiếng Việt Lớp 1–2" })).toBeVisible();
+
+    // Mở Modal chi tiết -> hiển thị đủ danh sách chip Lớp & Môn
+    await page.getByRole("heading", { name: "Phiếu liên môn Toán – Tiếng Việt Lớp 1–2" }).click();
+    const modal = page.getByTestId("resource-viewer-modal");
+    await expect(modal.getByTestId("viewer-grades-list")).toContainText("Lớp 1");
+    await expect(modal.getByTestId("viewer-grades-list")).toContainText("Lớp 2");
+    await expect(modal.getByTestId("viewer-subjects-list")).toContainText("Toán");
+    await expect(modal.getByTestId("viewer-subjects-list")).toContainText("Tiếng Việt");
+    await page.keyboard.press("Escape");
 
     expect(errors).toEqual([]);
   });

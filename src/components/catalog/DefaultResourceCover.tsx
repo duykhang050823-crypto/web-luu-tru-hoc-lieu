@@ -43,16 +43,23 @@ export function DefaultResourceCover({ resourceType = "other", className }: Defa
             <stop offset="0%" stopColor="#FDE68A" />
             <stop offset="100%" stopColor="#F59E0B" />
           </linearGradient>
+          <radialGradient id={`${uid}-studio-glow`} cx="22%" cy="16%" r="65%">
+            <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.72" />
+            <stop offset="55%" stopColor={p.accent} stopOpacity="0.08" />
+            <stop offset="100%" stopColor={p.accent} stopOpacity="0" />
+          </radialGradient>
           <filter id={`${uid}-shadow`} x="-20%" y="-20%" width="140%" height="150%">
             <feDropShadow dx="0" dy="8" stdDeviation="7" floodColor="#0F2A42" floodOpacity="0.16" />
           </filter>
         </defs>
 
-        {/* Vòng sáng ambient mềm */}
+        {/* Vòng sáng ambient mềm & ánh specular studio góc trên-trái */}
+        <rect x="0" y="0" width="320" height="200" fill={`url(#${uid}-studio-glow)`} />
         <circle cx="72" cy="40" r="56" fill={p.accent} opacity="0.12" />
         <circle cx="268" cy="170" r="64" fill="#D8D8D8" opacity="0.45" />
-        {/* Bóng tiếp đất isometric */}
-        <ellipse cx="160" cy="164" rx="76" ry="12" fill="#0F2A42" opacity="0.12" />
+        {/* Bệ studio tiếp đất mềm hai tầng */}
+        <ellipse cx="160" cy="166" rx="92" ry="15" fill="#FFFFFF" opacity="0.58" stroke="#00B0F0" strokeOpacity="0.18" strokeWidth="1" />
+        <ellipse cx="160" cy="165" rx="70" ry="10" fill="#0F2A42" opacity="0.13" />
 
         {resourceType === "web_app" && (
           <g filter={`url(#${uid}-shadow)`}>

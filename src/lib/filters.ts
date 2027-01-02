@@ -1,6 +1,6 @@
 import type { Grade, Resource, ResourceType } from "@/types";
 import { matchesQuery } from "@/lib/vietnamese";
-import { isValidGrade, subjectsForGrade } from "@/lib/curriculum";
+import { isValidGrade, normalizeGrades, normalizeSubjects, subjectsForGrade } from "@/lib/curriculum";
 import { RESOURCE_TYPES } from "@/lib/resource-types";
 import { siteConfig } from "@/config/site";
 
@@ -93,9 +93,11 @@ function isNew(r: Resource): boolean {
 }
 
 function matchBase(r: Resource, f: FilterState, skip: Set<keyof FilterState> = new Set()): boolean {
+  const grades = normalizeGrades(r.grades, r.grade);
+  const subjects = normalizeSubjects(r.subjects, r.subject);
   if (!skip.has("type") && f.type && r.resource_type !== f.type) return false;
-  if (!skip.has("grade") && f.grade && r.grade !== f.grade) return false;
-  if (!skip.has("subject") && f.subject && r.subject !== f.subject) return false;
+  if (!skip.has("grade") && f.grade && !grades.includes(f.grade)) return false;
+  if (!skip.has("subject") && f.subject && !subjects.includes(f.subject)) return false;
   if (!skip.has("chapter") && f.chapter && r.chapter !== f.chapter) return false;
   if (!skip.has("lesson") && f.lesson && r.lesson !== f.lesson) return false;
   if (!skip.has("quick") && f.quick) {

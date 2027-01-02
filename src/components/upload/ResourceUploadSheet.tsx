@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import {
+  AlertCircle,
   BookOpenCheck,
+  Check,
   FileUp,
   Globe,
   ImagePlus,
@@ -16,8 +18,12 @@ import { toast } from "sonner";
 import {
   FIXED_LEVEL,
   FIXED_TEXTBOOK_SERIES,
+  normalizeGrades,
+  normalizeSubjects,
   PRIMARY_GRADES,
-  subjectsForGrade,
+  subjectColor,
+  subjectLabel,
+  subjectsForGrades,
 } from "@/lib/curriculum";
 import { isSafeHttpUrl, validateImage, validateMaterial } from "@/lib/files";
 import { formatBytes } from "@/lib/format";
@@ -51,7 +57,9 @@ const emptyInput = (): ResourceInput => ({
   resource_type: "web_app",
   visibility: "public",
   grade: 3,
+  grades: [3],
   subject: "toan",
+  subjects: ["toan"],
   chapter: "",
   lesson: "",
   external_url: "",
@@ -86,14 +94,18 @@ export function ResourceUploadSheet({ open, editing, onOpenChange, onSaved }: Re
     setGalleryFiles([]);
     setGalleryPreviews([]);
     if (editing) {
+      const editGrades = normalizeGrades(editing.grades, editing.grade);
+      const editSubjects = normalizeSubjects(editing.subjects, editing.subject);
       setForm({
         title: editing.title,
         description: editing.description,
         pedagogical_notes: editing.pedagogical_notes,
         resource_type: editing.resource_type,
         visibility: editing.visibility,
-        grade: editing.grade,
-        subject: editing.subject,
+        grade: editGrades[0],
+        grades: editGrades,
+        subject: editSubjects[0],
+        subjects: editSubjects,
         chapter: editing.chapter,
         lesson: editing.lesson,
         external_url: editing.external_url,
@@ -125,12 +137,49 @@ export function ResourceUploadSheet({ open, editing, onOpenChange, onSaved }: Re
     };
   }, [thumbPreview, galleryPreviews]);
 
-  const subjects = subjectsForGrade(form.grade);
+  const availableSubjects = subjectsForGrades(form.grades);
+  const availableSubjectValues = new Set(availableSubjects.map((s) => s.value));
+  const outOfScopeSubjects =
+    form.grades.length > 0 ? form.subjects.filter((s) => !availableSubjectValues.has(s)) : [];
 
-  const handleGradeChange = (grade: Grade) => {
-    const nextSubjects = subjectsForGrade(grade);
-    const subject = nextSubjects.some((s) => s.value === form.subject) ? form.subject : nextSubjects[0].value;
-    setForm((f) => ({ ...f, grade, subject }));
+  const handleToggleGrade = (grade: Grade) => {
+    setForm((f) => {
+      const exists = f.grades.includes(grade);
+      const nextGrades = exists
+        ? f.grades.filter((g) => g !== grade)
+        : [...f.grades, grade].sort((a, b) => a - b);
+      return {
+        ...f,
+        grades: nextGrades,
+        grade: nextGrades[0] ?? f.grade,
+      };
+    });
+  };
+
+  const handleSelectAllGrades = () => {
+    setForm((f) => ({ ...f, grades: [...PRIMARY_GRADES], grade: 1 }));
+  };
+
+  const handleClearGrades = () => {
+    setForm((f) => ({ ...f, grades: [] }));
+  };
+
+  const handleToggleSubject = (subjectValue: string) => {
+    setForm((f) => {
+      const exists = f.subjects.includes(subjectValue);
+      const nextSubjects = exists
+        ? f.subjects.filter((s) => s !== subjectValue)
+        : [...f.subjects, subjectValue];
+      return {
+        ...f,
+        subjects: nextSubjects,
+        subject: nextSubjects[0] ?? f.subject,
+      };
+    });
+  };
+
+  const handleClearSubjects = () => {
+    setForm((f) => ({ ...f, subjects: [] }));
   };
 
   const addGalleryFiles = (files: FileList | File[]) => {
@@ -194,6 +243,14 @@ export function ResourceUploadSheet({ open, editing, onOpenChange, onSaved }: Re
       setError("Vui lòng nhập tiêu đề học liệu.");
       return;
     }
+    if (form.grades.length === 0) {
+      setError("Vui lòng chọn tối thiểu 1 lớp Tiểu học (Lớp 1–5).");
+      return;
+    }
+    if (form.subjects.length === 0) {
+      setError("Vui lòng chọn tối thiểu 1 môn học.");
+      return;
+    }
     if (
       form.resource_type === "web_app" &&
       form.external_url.trim() &&
@@ -204,8 +261,14 @@ export function ResourceUploadSheet({ open, editing, onOpenChange, onSaved }: Re
       return;
     }
 
+    const sortedGrades = normalizeGrades(form.grades, form.grade);
+    const cleanSubjects = normalizeSubjects(form.subjects, form.subject);
     const payload: ResourceInput = {
       ...form,
+      grade: sortedGrades[0],
+      grades: sortedGrades,
+      subject: cleanSubjects[0],
+      subjects: cleanSubjects,
       tags: tagsText
         .split(",")
         .map((t) => t.trim())
@@ -521,43 +584,164 @@ export function ResourceUploadSheet({ open, editing, onOpenChange, onSaved }: Re
               )}
             </div>
 
-            {/* 4. Phân loại Tiểu học KNTTVCS (chỉ còn Lớp 1–5 -> Môn học -> Chương/Chủ đề -> Bài) */}
-            <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
-              <div className="flex flex-col gap-1.5">
-                <Label>Lớp (Tiểu học) *</Label>
-                <Select value={String(form.grade)} onValueChange={(v) => handleGradeChange(Number(v) as Grade)}>
-                  <SelectTrigger aria-label="Chọn lớp Tiểu học" className="h-10 w-full" data-testid="upload-grade-select">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectGroup>
-                      {PRIMARY_GRADES.map((g) => (
-                        <SelectItem key={g} value={String(g)}>
-                          Lớp {g}
-                        </SelectItem>
-                      ))}
-                    </SelectGroup>
-                  </SelectContent>
-                </Select>
+            {/* 4. Phân loại Tiểu học KNTTVCS — Multi-select Lớp 1–5 & Nhiều Môn học */}
+            <div className="flex flex-col gap-4 rounded-2xl border border-border/90 bg-muted/25 p-4">
+              {/* Chọn nhiều Lớp (Lớp 1–5) */}
+              <div className="flex flex-col gap-2" data-testid="upload-grades-picker">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <Label>Lớp (Tiểu học) *</Label>
+                  <div className="flex items-center gap-2 text-xs">
+                    <button
+                      type="button"
+                      onClick={handleSelectAllGrades}
+                      data-testid="grades-select-all"
+                      className="font-semibold text-primary hover:underline cursor-pointer"
+                    >
+                      Chọn tất cả
+                    </button>
+                    <span className="text-border">·</span>
+                    <button
+                      type="button"
+                      onClick={handleClearGrades}
+                      data-testid="grades-clear-all"
+                      className="font-medium text-muted-foreground hover:text-foreground hover:underline cursor-pointer"
+                    >
+                      Bỏ chọn
+                    </button>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap gap-2" role="group" aria-label="Chọn nhiều lớp Tiểu học">
+                  {PRIMARY_GRADES.map((g) => {
+                    const selected = form.grades.includes(g);
+                    return (
+                      <button
+                        key={g}
+                        type="button"
+                        aria-pressed={selected}
+                        data-testid={`grade-chip-${g}`}
+                        onClick={() => handleToggleGrade(g)}
+                        className={cn(
+                          "inline-flex min-h-[40px] items-center gap-1.5 rounded-full border px-3.5 text-sm font-semibold transition-all cursor-pointer",
+                          selected
+                            ? "border-[#0099D6] bg-primary-soft text-primary-soft-foreground shadow-[inset_0_1px_0_rgba(255,255,255,0.8),0_2px_6px_-2px_rgba(0,119,182,0.28)] dark:border-sky-400/60"
+                            : "border-input bg-card text-foreground/80 hover:border-primary/50 hover:bg-muted/70",
+                        )}
+                      >
+                        {selected && <Check className="size-3.5 text-primary shrink-0" />}
+                        <span>Lớp {g}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <p className="text-xs text-muted-foreground" data-testid="grades-summary">
+                  {form.grades.length > 0 ? (
+                    <>
+                      Đã chọn:{" "}
+                      <strong className="font-semibold text-foreground">
+                        {form.grades.map((g) => `Lớp ${g}`).join(", ")}
+                      </strong>
+                    </>
+                  ) : (
+                    <span className="font-medium text-destructive">
+                      Chưa chọn lớp nào — vui lòng chọn ít nhất 1 lớp.
+                    </span>
+                  )}
+                </p>
               </div>
 
-              <div className="flex flex-col gap-1.5">
-                <Label>Môn học *</Label>
-                <Select value={form.subject} onValueChange={(v) => setForm((f) => ({ ...f, subject: v }))}>
-                  <SelectTrigger aria-label="Chọn môn học Tiểu học" className="h-10 w-full" data-testid="upload-subject-select">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectGroup>
-                      {subjects.map((s) => (
-                        <SelectItem key={s.value} value={s.value}>
-                          {s.label}
-                        </SelectItem>
-                      ))}
-                    </SelectGroup>
-                  </SelectContent>
-                </Select>
+              {/* Chọn nhiều Môn học (Hợp các môn theo các lớp đang chọn) */}
+              <div className="flex flex-col gap-2 pt-2 border-t border-border/60" data-testid="upload-subjects-picker">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <Label>Môn học *</Label>
+                  {form.subjects.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={handleClearSubjects}
+                      data-testid="subjects-clear-all"
+                      className="text-xs font-medium text-muted-foreground hover:text-foreground hover:underline cursor-pointer"
+                    >
+                      Bỏ chọn ({form.subjects.length})
+                    </button>
+                  )}
+                </div>
+
+                <div className="flex flex-wrap gap-2" role="group" aria-label="Chọn nhiều môn học Tiểu học">
+                  {availableSubjects.map((s) => {
+                    const selected = form.subjects.includes(s.value);
+                    return (
+                      <button
+                        key={s.value}
+                        type="button"
+                        aria-pressed={selected}
+                        data-testid={`subject-chip-${s.value}`}
+                        onClick={() => handleToggleSubject(s.value)}
+                        className={cn(
+                          "inline-flex min-h-[40px] items-center gap-1.5 rounded-full border px-3.5 text-xs sm:text-sm font-semibold transition-all cursor-pointer",
+                          selected
+                            ? "border-[#0099D6] bg-primary-soft text-primary-soft-foreground shadow-[inset_0_1px_0_rgba(255,255,255,0.8),0_2px_6px_-2px_rgba(0,119,182,0.28)] dark:border-sky-400/60"
+                            : "border-input bg-card text-foreground/80 hover:border-primary/50 hover:bg-muted/70",
+                        )}
+                      >
+                        <span
+                          className="size-2 rounded-full shrink-0"
+                          style={{ backgroundColor: s.color }}
+                          aria-hidden="true"
+                        />
+                        <span>{s.label}</span>
+                        {selected && <Check className="size-3.5 text-primary shrink-0" />}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Cảnh báo nhẹ khi đổi lớp làm môn đã chọn nằm ngoài chương trình của các lớp mới (không tự xóa ngầm) */}
+                {outOfScopeSubjects.length > 0 && (
+                  <div
+                    role="status"
+                    data-testid="out-of-scope-subjects-notice"
+                    className="flex flex-wrap items-center gap-2 rounded-xl border border-amber-300/80 bg-amber-50/80 dark:border-amber-700/60 dark:bg-amber-950/35 px-3 py-2 text-xs text-amber-900 dark:text-amber-200"
+                  >
+                    <AlertCircle className="size-3.5 shrink-0 text-amber-600 dark:text-amber-400" />
+                    <span>Môn đang chọn nằm ngoài chương trình của các lớp vừa chọn (bấm để bỏ):</span>
+                    {outOfScopeSubjects.map((val) => (
+                      <button
+                        key={val}
+                        type="button"
+                        onClick={() => handleToggleSubject(val)}
+                        className="inline-flex items-center gap-1 rounded-full border border-amber-400/80 bg-white dark:bg-amber-900/50 px-2.5 py-0.5 font-semibold text-amber-900 dark:text-amber-100 hover:bg-amber-100 cursor-pointer"
+                      >
+                        <span
+                          className="size-1.5 rounded-full"
+                          style={{ backgroundColor: subjectColor(val) }}
+                        />
+                        {subjectLabel(val)}
+                        <X className="size-3" />
+                      </button>
+                    ))}
+                  </div>
+                )}
+
+                <p className="text-xs text-muted-foreground" data-testid="subjects-summary">
+                  {form.subjects.length > 0 ? (
+                    <>
+                      Đã chọn ({form.subjects.length}):{" "}
+                      <strong className="font-semibold text-foreground">
+                        {form.subjects.map(subjectLabel).join(", ")}
+                      </strong>
+                    </>
+                  ) : (
+                    <span className="font-medium text-destructive">
+                      Chưa chọn môn nào — vui lòng chọn ít nhất 1 môn.
+                    </span>
+                  )}
+                </p>
               </div>
+            </div>
+
+            {/* Chương / Bài / Thời lượng / Từ khóa */}
+            <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
 
               <div className="flex flex-col gap-1.5">
                 <Label htmlFor="up-chapter">Chương / Chủ đề</Label>

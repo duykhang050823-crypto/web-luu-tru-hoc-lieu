@@ -15,7 +15,12 @@ import {
   Printer,
   Trash2,
 } from "lucide-react";
-import { FIXED_TEXTBOOK_SHORT, subjectColor, subjectLabel } from "@/lib/curriculum";
+import {
+  FIXED_TEXTBOOK_SHORT,
+  formatGradesCompact,
+  formatSubjectsCompact,
+  subjectColor,
+} from "@/lib/curriculum";
 import { formatBytes, formatCount } from "@/lib/format";
 import { typeDef } from "@/lib/resource-types";
 import { cn } from "@/lib/utils";
@@ -108,7 +113,12 @@ export const ResourceCard = memo(function ResourceCard({
 
   const def = typeDef(resource.resource_type);
   const TypeIcon = def.icon;
-  const color = subjectColor(resource.subject);
+  const primarySubject = resource.subjects?.[0] ?? resource.subject;
+  const color = subjectColor(primarySubject);
+  const gradesMeta = formatGradesCompact(resource.grades, resource.grade);
+  const subjectsMeta = formatSubjectsCompact(resource.subjects, resource.subject);
+  const curriculumSummary = `${subjectsMeta.text} · ${gradesMeta.text}`;
+  const curriculumFullTitle = `${subjectsMeta.fullTitle} · ${gradesMeta.fullTitle}`;
   const isAmberCta =
     resource.resource_type === "web_app" ||
     resource.resource_type === "game" ||
@@ -271,8 +281,12 @@ export const ResourceCard = memo(function ResourceCard({
             <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
               <div className="flex items-center gap-1.5 min-w-0">
                 <span className="size-2.5 rounded-full shrink-0 shadow-2xs" style={{ backgroundColor: color }} />
-                <span className="truncate font-semibold text-foreground/85">
-                  {subjectLabel(resource.subject)} · Lớp {resource.grade}
+                <span
+                  title={curriculumFullTitle}
+                  data-testid="card-curriculum-meta"
+                  className="truncate font-semibold text-foreground/85"
+                >
+                  {curriculumSummary}
                 </span>
                 <span className="hidden sm:inline text-muted-foreground/70">· {FIXED_TEXTBOOK_SHORT}</span>
               </div>
@@ -372,8 +386,12 @@ export const ResourceCard = memo(function ResourceCard({
       <div className="mt-3 flex items-center justify-between gap-2 text-xs">
         <div className="flex items-center gap-1.5 min-w-0">
           <span className="size-2.5 rounded-full shrink-0 shadow-2xs" style={{ backgroundColor: color }} />
-          <span className="truncate font-semibold text-muted-foreground">
-            {subjectLabel(resource.subject)} · Lớp {resource.grade}
+          <span
+            title={curriculumFullTitle}
+            data-testid="card-curriculum-meta"
+            className="truncate font-semibold text-muted-foreground"
+          >
+            {curriculumSummary}
           </span>
         </div>
 

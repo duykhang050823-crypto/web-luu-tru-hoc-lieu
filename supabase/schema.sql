@@ -101,7 +101,9 @@ create table if not exists public.resources (
   visibility text not null default 'public' check (visibility in ('public', 'private')),
   level text not null default 'Tiểu học' check (level = 'Tiểu học'),
   grade smallint not null check (grade between 1 and 5),
+  grades integer[] not null default array[3]::integer[] check (array_length(grades, 1) >= 1 and grades <@ array[1, 2, 3, 4, 5]::integer[]),
   subject text not null,
+  subjects text[] not null default array['toan']::text[] check (array_length(subjects, 1) >= 1),
   textbook_series text not null default 'Kết nối tri thức với cuộc sống' check (textbook_series = 'Kết nối tri thức với cuộc sống'),
   chapter text not null default '',
   lesson text not null default '',
@@ -128,16 +130,52 @@ create trigger trg_resources_updated_at
   before update on public.resources
   for each row execute function public.set_updated_at();
 
--- Tự động chuẩn hóa search_text nếu ứng dụng chưa gửi
+-- Tự động đồng bộ grade/subject <-> grades/subjects và chuẩn hóa search_text
 create or replace function public.sync_resource_search_text()
 returns trigger
 language plpgsql
 set search_path = ''
 as $$
+declare
+  v_grades_text text;
 begin
+  if new.grades is null or coalesce(array_length(new.grades, 1), 0) = 0 then
+    new.grades := array[least(5, greatest(1, coalesce(new.grade::integer, 3)))];
+  else
+    select array_agg(distinct g order by g)
+    into new.grades
+    from unnest(new.grades) as g
+    where g between 1 and 5;
+
+    if new.grades is null or coalesce(array_length(new.grades, 1), 0) = 0 then
+      new.grades := array[least(5, greatest(1, coalesce(new.grade::integer, 3)))];
+    end if;
+  end if;
+
+  if new.subjects is null or coalesce(array_length(new.subjects, 1), 0) = 0 then
+    new.subjects := array[coalesce(nullif(trim(new.subject), ''), 'toan')];
+  end if;
+
+  new.grade := new.grades[1]::smallint;
+  new.subject := new.subjects[1];
+
   if coalesce(trim(new.search_text), '') = '' then
-    new.search_text = public.f_unaccent(
-      concat_ws(' ', new.title, new.description, new.pedagogical_notes, new.subject, 'lop ' || new.grade, new.chapter, new.lesson, array_to_string(new.tags, ' '))
+    select string_agg('lop ' || g::text, ' ')
+    into v_grades_text
+    from unnest(new.grades) as g;
+
+    new.search_text := public.f_unaccent(
+      concat_ws(
+        ' ',
+        new.title,
+        new.description,
+        new.pedagogical_notes,
+        array_to_string(new.subjects, ' '),
+        v_grades_text,
+        new.chapter,
+        new.lesson,
+        array_to_string(new.tags, ' ')
+      )
     );
   end if;
   return new;
@@ -247,6 +285,12 @@ create index if not exists idx_resources_type_created
 
 create index if not exists idx_resources_owner_created
   on public.resources (owner_id, created_at desc);
+
+create index if not exists idx_resources_grades_gin
+  on public.resources using gin (grades);
+
+create index if not exists idx_resources_subjects_gin
+  on public.resources using gin (subjects);
 
 create index if not exists idx_resources_tags_gin
   on public.resources using gin (tags);

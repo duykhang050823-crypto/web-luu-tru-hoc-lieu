@@ -1,8 +1,8 @@
 import manifest from "@/data/seed-manifest.json";
 import { siteConfig } from "@/config/site";
-import { FIXED_LEVEL, FIXED_TEXTBOOK_SERIES } from "@/lib/curriculum";
+import { FIXED_LEVEL, FIXED_TEXTBOOK_SERIES, normalizeGrades, normalizeSubjects } from "@/lib/curriculum";
 import { buildSearchText } from "@/repositories/searchText";
-import type { Collection, CollectionItem, Resource } from "@/types";
+import type { Collection, CollectionItem, Grade, Resource } from "@/types";
 
 export const DEMO_USER_ID = "demo-teacher-1";
 export const COMMUNITY_USER_ID = "demo-community-2";
@@ -10,7 +10,10 @@ export const COMMUNITY_USER_ID = "demo-community-2";
 const fileSize = (name: string) => (manifest as Record<string, number>)[name] ?? 0;
 const daysAgo = (d: number) => new Date(Date.now() - d * 86400000).toISOString();
 
-type SeedDraft = Omit<Resource, "search_text" | "updated_at" | "level" | "textbook_series">;
+type SeedDraft = Omit<Resource, "search_text" | "updated_at" | "level" | "textbook_series" | "grades" | "subjects"> & {
+  grades?: Grade[];
+  subjects?: string[];
+};
 
 /**
  * 16 học liệu mẫu chuẩn cấp Tiểu học (Lớp 1–5) – Kết nối tri thức với cuộc sống (KNTT),
@@ -64,8 +67,10 @@ const drafts: SeedDraft[] = [
       "Dùng 5 phút khởi động hoặc 10 phút luyện tập cuối giờ. Giáo viên chọn bảng nhân đang học (từ 2 đến 9), gọi học sinh lên bấm trực tiếp từng dòng để thấy quy luật tăng đều.",
     resource_type: "web_app",
     visibility: "public",
-    grade: 3,
+    grade: 2,
+    grades: [2, 3, 4],
     subject: "toan",
+    subjects: ["toan"],
     chapter: "Chủ đề 2: Bảng nhân, bảng chia",
     lesson: "Bài 8: Bảng nhân 6, bảng chia 6",
     thumbnail_url: "/seed/covers/bang-cuu-chuong-vui-nhon.svg",
@@ -260,8 +265,10 @@ const drafts: SeedDraft[] = [
       "Luật chơi: Chia lớp 2–4 đội chọn lần lượt ô cửa từ 1 đến 5. Ô cửa số 5 là ngôi sao may mắn nhân đôi điểm. Giáo viên có thể sửa trực tiếp số trong tệp để dùng cho tuần tiếp theo.",
     resource_type: "game",
     visibility: "public",
-    grade: 2,
+    grade: 1,
+    grades: [1, 2],
     subject: "toan",
+    subjects: ["toan", "hoat-dong-trai-nghiem"],
     chapter: "Chủ đề 2: Phép cộng, phép trừ trong phạm vi 100",
     lesson: "Luyện tập chung",
     thumbnail_url: "/seed/covers/o-cua-bi-mat-cong-tru-pham-vi-100.svg",
@@ -295,8 +302,10 @@ const drafts: SeedDraft[] = [
       "Dùng cho bài Mạch điện đơn giản – Khoa học 5 (KNTT): học sinh dự đoán hiện tượng khi ngắt công tắc K rồi bấm kiểm chứng trực tiếp.",
     resource_type: "web_app",
     visibility: "public",
-    grade: 5,
+    grade: 4,
+    grades: [4, 5],
     subject: "khoa-hoc",
+    subjects: ["khoa-hoc", "cong-nghe"],
     chapter: "Chủ đề 2: Năng lượng",
     lesson: "Bài 9: Mạch điện đơn giản. Vật dẫn điện và vật cách điện",
     thumbnail_url: "/seed/covers/lap-mach-dien-mot-chieu.svg",
@@ -540,13 +549,24 @@ const drafts: SeedDraft[] = [
   },
 ];
 
-export const SEED_RESOURCES: Resource[] = drafts.map((d) => ({
-  ...d,
-  level: FIXED_LEVEL,
-  textbook_series: FIXED_TEXTBOOK_SERIES,
-  updated_at: d.created_at,
-  search_text: buildSearchText(d, d.author_name),
-}));
+export const SEED_RESOURCES: Resource[] = drafts.map((d) => {
+  const grades = normalizeGrades(d.grades, d.grade);
+  const subjects = normalizeSubjects(d.subjects, d.subject);
+  const full = {
+    ...d,
+    grade: grades[0],
+    grades,
+    subject: subjects[0],
+    subjects,
+    level: FIXED_LEVEL,
+    textbook_series: FIXED_TEXTBOOK_SERIES,
+    updated_at: d.created_at,
+  };
+  return {
+    ...full,
+    search_text: buildSearchText(full, full.author_name),
+  };
+});
 
 export const SEED_COLLECTIONS: Omit<Collection, "item_count" | "preview_thumbnails">[] = [
   {
